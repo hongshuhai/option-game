@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>保值大冒险 · 期现篇——看敞口、选工具、管基差（硅铁 / 工业硅）</title>
+<meta name="claude:search" content="保值大冒险·期现篇：期现公司保值训练游戏（硅铁、工业硅）：敞口体检、保值工具箱（期货、买保护、备兑、领口、零成本领口、海鸥）、保值四兄弟、点价与基差、业务实战、含权贸易报价台（封顶价、保底价、区间价、累购、保险+期货）和毕业考。">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d4f9c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="保值期现篇">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* VOICE   期现公司交易台上的带教师傅：先问"你怕涨还是怕跌"，再谈工具；数字全部现算
+   IDEA    每一笔业务 = 一条现货盈亏线；保值 = 再叠一条工具线，看合计线被"压平"成什么样
+   PICTURE 首屏是"三步口诀 + 关卡表"；工具箱是左控制、右盈亏图
+   COLOUR  深蓝为主色（和期权大冒险的红区分）；红涨绿跌沿用国内习惯；金色只给保费和星星
+   TYPE    站酷快乐体做标题，思源黑体做正文 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121318);--ink:light-dark(#17181d,#eeeef2);--mute:light-dark(#62656f,#a0a3ad);--line:light-dark(#e3e5ea,#2b2d35);--card:light-dark(#f3f5f9,#1b1d24);--up:light-dark(#d01f36,#ff5d6c);--upbg:light-dark(#fde8ea,#3a1820);--dn:light-dark(#0f8a58,#3fd18f);--dnbg:light-dark(#e3f5ec,#123024);--fl:light-dark(#6a54c9,#a594ff);--flbg:light-dark(#efecfb,#221d3a);--gold:light-dark(#c98a00,#ffc531);--brand:light-dark(#1d4f9c,#2a5db3);--brandbg:light-dark(#e6eefa,#16243d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(4vw,14px)}
+.btn{min-height:44px;padding:10px 20px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.top{background:var(--brand);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px}
+.logo{font-size:26px;margin-right:auto;text-decoration:none;color:#fff}
+.pill{background:rgba(255,255,255,.16);border-radius:99px;padding:4px 12px;font-weight:700;white-space:nowrap;font-size:15px}
+.nav{display:flex;gap:4px;flex-wrap:wrap;width:100%}
+.nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px;font-size:15px;min-height:40px;display:flex;align-items:center;white-space:nowrap}
+.nav a.on{background:#fff;color:var(--brand);font-weight:700}
+.view{display:none;padding-block:clamp(20px,3vw,40px) 60px}.view.on{display:block}
+.lead{color:var(--mute);max-width:70ch;margin:8px 0 18px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);max-width:860px}
+.prog{display:flex;gap:6px;margin-bottom:16px}.prog i{flex:1;height:6px;border-radius:9px;background:var(--line)}.prog i.ok{background:var(--brand)}
+.ctx{background:var(--bg);border-left:4px solid var(--brand);border-radius:0 12px 12px 0;padding:10px 14px;margin-bottom:6px}
+.q{font-weight:700;margin:16px 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--up);background:var(--upbg)}.opt.wrong{border-color:var(--dn);background:var(--dnbg)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg);display:none}.fb.on{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.fig{position:relative;min-height:320px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.fig.sm{min-height:250px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:0;vertical-align:middle;margin-right:5px;border-top:3px solid var(--ink)}
+.legend i.s{border-top:2px dashed var(--mute)}.legend i.h{border-top:2px dashed var(--gold)}
+.up{color:var(--up)}.dn{color:var(--dn)}.gd{color:var(--gold)}
+.done{text-align:center;padding:24px 10px}.done .big{font-size:52px;color:var(--gold)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:15px}
+.seg button.on{border-color:var(--brand);background:var(--brandbg);color:var(--brand);font-weight:700}
+.lbl{font-weight:700;font-size:14px;margin:12px 0 6px;color:var(--mute)}
+.sl{display:grid;gap:2px;margin-top:8px}.sl label{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+input[type=range]{width:100%;height:30px;accent-color:var(--brand)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kv>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--mute)}
+.kv b{display:block;font-size:18px;color:var(--ink)}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{color:var(--mute);font-weight:700;font-size:14px;background:var(--card)}
+.scroll{overflow-x:auto}
+.bk{margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:800px){.bk{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--brandbg);color:var(--brand);margin-right:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo disp" href="#home">保值大冒险</a>
+  <span class="pill" id="hudStar">通关 0 / 7</span>
+  <nav class="nav" id="nav">
+    <a href="#home">首页</a><a href="#exp">1 敞口</a><a href="#lab">2 工具箱</a><a href="#bro">3 四兄弟</a><a href="#pr">4 点价</a><a href="#real">5 实战</a><a href="#quote">6 报价台</a><a href="#exam">7 毕业考</a><a href="#book">图鉴</a>
+  </nav>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.steps{display:grid;gap:10px}
+.steps>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.steps b.n{font-family:"ZCOOL KuaiLe";font-size:28px;color:var(--brand);margin-right:8px}
+.lv{display:grid;gap:10px}
+.lvc{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;min-height:66px;text-decoration:none;color:inherit}
+.lvc:hover{border-color:var(--brand)}
+.lvc b{display:block;font-size:17px}.lvc small{color:var(--mute);font-size:14px}
+.num{font-family:"ZCOOL KuaiLe";font-size:30px;color:var(--brand);width:34px;flex:none;text-align:center}
+.st{font-weight:700;margin-left:auto;white-space:nowrap;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--mute)}.st.ok{background:var(--brandbg);color:var(--brand)}
+.grad{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px}.grad .bar{height:10px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.grad .bar i{display:block;height:100%;background:var(--brand);transition:width .6s}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+</style>
+<main>
+<section class="view wrap" id="v-home">
+  <h2>期现公司的保值课</h2>
+  <p class="lead">这是《期权大冒险》的姊妹篇。那一个练的是"判断行情、选期权策略赚钱"；这一个只练一件事：<b>公司手里的货和合同有价格风险，怎么用期货、期权和场外结构把利润锁住</b>。场景全部来自硅铁和工业硅的期现业务。</p>
+  <div class="hero">
+    <div class="steps">
+      <div><b class="n">1</b><b>先看敞口：我怕涨还是怕跌？</b><p class="note" style="margin:4px 0 0">手里有货、买进来还没卖 → 怕跌；卖出去还没买货 → 怕涨。数量 ÷ 5 吨 = 手数。</p></div>
+      <div><b class="n">2</b><b>再选工具：成本 × 保护 × 放弃什么</b><p class="note" style="margin:4px 0 0">期货：不花保费，锁死两边。买保护：付保费，保底并保留好处。领口、海鸥：不花或少花保费，拿一部分好处去换。</p></div>
+      <div><b class="n">3</b><b>最后看剩下的风险</b><p class="note" style="margin:4px 0 0">期货锁住的是盘面价，基差、品级差、客户点价时机、保证金追加和客户信用，这些风险还在。</p></div>
+      <p class="note">硅铁期货在郑商所、工业硅在广期所，都是 5 吨/手。游戏里的价格（硅铁约 5,700、工业硅约 8,500）、基差、波动率和 10% 保证金都是示意值；行权价间距统一按 100 元示意，实盘以交易所和期货公司的规则为准。</p>
+    </div>
+    <div><div class="grad" id="gradBar"></div><div class="lv" id="lvList"></div></div>
+  </div>
+</section>
+
+<section class="view wrap" id="v-exp">
+  <h2>第1关 · 敞口体检</h2>
+  <p class="lead">每题给一笔公司业务，判断<b>怕涨还是怕跌</b>，以及要做<b>几手、什么方向</b>的期货。记住：<b>手数 = 吨数 ÷ 5</b>。8 题答对 7 题过关。</p>
+  <div class="card" id="expBox"></div>
+</section>
+
+<style>
+.labg{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:18px;align-items:start}
+.mis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}@media(max-width:700px){.mis{grid-template-columns:1fr 1fr}}
+.mis button{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px;font-size:14px;min-height:40px}
+.mis button.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brandbg)}
+.mis i{font-style:normal;width:20px;text-align:center;flex:none}
+.legs{font-weight:700;margin-top:10px}
+@media(max-width:900px){.labg{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="view wrap" id="v-lab">
+  <h2>第2关 · 保值工具箱</h2>
+  <p class="lead">左边设置业务和工具，右边看三条线：<span style="color:var(--mute)">灰色虚线</span>是不保值时现货的盈亏，<span class="gd">金色虚线</span>是保值工具自己的盈亏，<b>黑色实线</b>是两者合计。保值的本事，就是把黑线压成你想要的形状。6 个任务全部完成过关。</p>
+  <div class="labg">
+    <div class="panel" id="labCtrl"></div>
+    <div>
+      <div class="panel" id="labMis" style="margin-bottom:12px"></div>
+      <div class="fig"><svg id="labFig"></svg></div>
+      <div class="legend"><span><i class="s"></i>现货（不保值）</span><span><i class="h"></i>保值工具</span><span><i></i>合计</span><span>横轴：到期期货价 · 纵轴：元/吨</span></div>
+      <div class="legs" id="labLegs"></div>
+      <div class="kv" id="labKv"></div>
+      <p id="labTxt" style="margin-top:12px"></p>
+    </div>
+  </div>
+</section>
+
+<section class="view wrap" id="v-bro">
+  <h2>第3关 · 保值四兄弟</h2>
+  <p class="lead">四兄弟是<b>期货锁死、买保护、领口、海鸥</b>，再加两个变种：<b>零成本领口</b>和<b>备兑增厚</b>。选哪个只看老板的三句话：愿不愿意付保费？要不要保留有利方向？能不能放弃极端行情的保护？12 题答对 10 题过关。</p>
+  <div class="panel" style="max-width:860px;margin-bottom:14px" id="broTable"></div>
+  <div class="card" id="broBox"></div>
+</section>
+
+<section class="view wrap" id="v-pr">
+  <h2>第4关 · 点价与基差</h2>
+  <p class="lead">公司的硅铁大部分不是一口价卖的，而是<b>点价、延期点价</b>。点价合同里，客户决定价格什么时候定，风险在你这边。8 题答对 6 题过关。</p>
+  <div class="panel" style="max-width:860px;margin-bottom:14px">
+    <b>一张图记住点价销售</b>
+    <p style="margin:6px 0 0">① 一口价采购入库（成本 C 固定）→ ② 卖出期货保值（开仓价 F₀）→ ③ 签点价合同（售价 = 客户点价时的期货价 + 约定基差 B）→ ④ 客户点价，<b>同时</b>买入平仓对应手数。<br>结果：每吨利润 = <b>F₀ + B − C</b>，和客户点在哪个价位<b>无关</b>。真正要管的是：约定基差够不够、客户什么时候点、点价时能不能平得掉仓、期间保证金和客户信用。</p>
+  </div>
+  <div class="card" id="prBox"></div>
+</section>
+
+<style>
+.realg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.stars{font-size:22px;color:var(--gold);letter-spacing:2px}
+@media(max-width:900px){.realg{grid-template-columns:1fr}}
+</style>
+<section class="view wrap" id="v-real">
+  <h2>第5关 · 业务实战</h2>
+  <p class="lead">六笔业务，每笔三步：<b>判断敞口 → 选工具 → 定比例</b>。每步一颗星，共 18 颗，拿到 14 颗过关。星星只看决策是否符合业务和老板的要求；行情结果是随机的，用来让你看到"保了"和"没保"差多少。</p>
+  <div id="realBox"></div>
+</section>
+
+<section class="view wrap" id="v-quote">
+  <h2>第6关 · 含权贸易报价台</h2>
+  <p class="lead">客户不想自己做期权，就让贸易商把期权"揉"进合同：<b>封顶价</b>（买方怕涨）、<b>保底价</b>（卖方怕跌）、<b>区间价</b>（两头都定）。你卖给客户一份保险，就要去交易所或场外把同样的保险买回来，再把成本和利润报进基差。8 题答对 6 题过关。</p>
+  <div class="panel" style="max-width:860px;margin-bottom:14px" id="quoteTable"></div>
+  <div class="card" id="quoteBox"></div>
+  <h3 style="font-size:26px;margin:30px 0 8px">累购体验台（不计分）</h3>
+  <p class="lead">累购（累计期权）是场外常见结构：客户每天按低于市价的 K 买一份；价格涨到敲出价就提前结束；价格跌破 K 则每天按 K 买<b>两份</b>。多跑几次，看看"便宜"背后的代价。</p>
+  <div class="panel" id="accBox" style="max-width:860px"></div>
+</section>
+
+<section class="view wrap" id="v-exam">
+  <h2>第7关 · 毕业考</h2>
+  <p class="lead">敞口、工具、点价、报价四类题混合出，共 16 题，答对 13 题毕业。考试中答错会显示解析，但不会给提示。</p>
+  <div class="card" id="examBox"></div>
+</section>
+
+<section class="view wrap" id="v-book">
+  <h2>保值图鉴</h2>
+  <p class="lead">所有工具的结构、成本、保护和代价。图里的业务统一是"硅铁库存 1 吨（怕跌）"，怕涨的业务把看涨和看跌对调、上下翻转即可。</p>
+  <div id="bookBox"></div>
+</section>
+</main>
+
+<script>
+/* ================= 基础 ================= */
+const PRODS={
+ SF:{k:'SF',n:'硅铁',ex:'郑商所',S0:5700,iv:.18,lot:5,tick:2,b0:-300,sup:'宁夏一家硅铁厂',buyer:'河北一家钢厂',bsd:60},
+ SI:{k:'SI',n:'工业硅',ex:'广期所',S0:8500,iv:.25,lot:5,tick:5,b0:200,sup:'合盛',buyer:'一家有机硅厂',bsd:100}};
+const PL=[PRODS.SF,PRODS.SI],MR=.10,STEP=100;
+const fmt=n=>Math.round(n).toLocaleString('zh-CN'),sg=n=>(n>0?'+':'')+fmt(n),wan=n=>(n/1e4).toFixed(1).replace('-0.0','0.0');
+const pick=a=>a[Math.random()*a.length|0];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function Nc(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
+function opt(c,F,K,T,v){if(T<=0||v<=0||K<=0)return Math.max(0,c==='C'?F-K:K-F);const s=v*Math.sqrt(T),d1=(Math.log(F/K)+s*s/2)/s,d2=d1-s;return c==='C'?F*Nc(d1)-K*Nc(d2):K*Nc(-d2)-F*Nc(-d1)}
+const intr=(c,K,x)=>Math.max(0,c==='C'?x-K:K-x);
+const KEY='hedgegame';let P={};try{P=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){P={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}hud()};
+
+/* ================= 工具 ================= */
+const TOOLS=['fut','pro','col','zcol','sea','cov'];
+const TN={
+ none:()=>'不保值',
+ fut:E=>E>0?'卖出期货':'买入期货',
+ pro:E=>E>0?'买看跌（保底）':'买看涨（封顶）',
+ col:E=>E>0?'领口：买看跌＋卖看涨':'领口：买看涨＋卖看跌',
+ zcol:E=>E>0?'零成本领口（看跌、看涨保费相抵）':'零成本领口（看涨、看跌保费相抵）',
+ sea:E=>E>0?'海鸥：买看跌＋卖更低看跌＋卖看涨':'海鸥：买看涨＋卖更高看涨＋卖看跌',
+ cov:E=>E>0?'备兑：卖看涨增厚':'卖看跌增厚'};
+const TS={none:'不保值',fut:'期货锁死',pro:'买保护',col:'领口',zcol:'零成本领口',sea:'海鸥',cov:'备兑增厚'};
+function build(t,E,S0,o){
+ const A=Math.round(S0/STEP)*STEP,pt=E>0?'P':'C',ot=E>0?'C':'P';
+ const Kp=A-E*o.d1,Kg=A+E*o.d2,Kd=Math.max(STEP,Kp-E*o.d3);
+ let F=0,L=[];
+ if(t==='fut')F=-E;
+ if(t==='pro')L=[[pt,Kp,1]];
+ if(t==='cov')L=[[ot,Kg,-1]];
+ if(t==='col')L=[[pt,Kp,1],[ot,Kg,-1]];
+ if(t==='sea')L=[[pt,Kp,1],[pt,Kd,-1],[ot,Kg,-1]];
+ if(t==='zcol'){const pp=opt(pt,S0,Kp,o.T,o.iv);let b=null;for(let k=0;k<=40;k++){const K=A+E*k*STEP;if(K<=0)break;const d=Math.abs(pp-opt(ot,S0,K,o.T,o.iv));if(!b||d<b.d)b={K,d}}L=[[pt,Kp,1],[ot,b.K,-1]]}
+ const prem=L.reduce((s,g)=>s+g[2]*opt(g[0],S0,g[1],o.T,o.iv),0);
+ return{t,F,L,prem,S0};
+}
+function pnl(H,E,x,h=1,db=0){const sp=E*(x-H.S0+db);if(!H||H.t==='none')return{sp,hd:0,tot:sp};
+ const hd=H.F*(x-H.S0)+H.L.reduce((s,g)=>s+g[2]*intr(g[0],g[1],x),0)-H.prem;return{sp,hd:h*hd,tot:sp+h*hd}}
+function worst(H,E,h,db=0){let w=1e9,b=-1e9;for(let x=H.S0*.6;x<=H.S0*1.4;x+=H.S0/400){const v=pnl(H,E,x,h,db).tot;w=Math.min(w,v);b=Math.max(b,v)}return{w,b}}
+const legTxt=(H)=>{const a=[];if(H.F)a.push(`${H.F>0?'买入':'卖出'}期货`);H.L.forEach(g=>a.push(`${g[2]>0?'买入':'卖出'} ${fmt(g[1])} ${g[0]==='C'?'看涨':'看跌'}`));return a.join(' ＋ ')||'不做任何保值'};
+const NONE={t:'none',F:0,L:[],prem:0};
+
+/* ================= 图 ================= */
+function niceStep(r){return[10,20,50,100,200,250,500,1000,2000,5000,10000].find(s=>r/s<=6)||20000}
+function hchart(svg,H,E,o={}){
+ const draw=()=>{const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
+  const S0=H.S0,h=o.h===undefined?1:o.h,db=o.db||0,pl=W<420?52:62,pr=22,pt=14,pb=30;
+  const x0=Math.round(S0*.8/100)*100,x1=Math.round(S0*1.2/100)*100,xs=[];for(let x=x0;x<=x1;x+=(x1-x0)/160)xs.push(x);
+  const R=xs.map(x=>pnl(H,E,x,h,db)),sp=R.map(r=>r.sp),hd=R.map(r=>r.hd),tt=R.map(r=>r.tot);
+  const all=sp.concat(tt,H.t!=='none'?hd:[]);let lo=Math.min(0,...all),hi=Math.max(0,...all);const pad=(hi-lo)*.08||50;lo-=pad;hi+=pad;
+  const X=x=>pl+(x-x0)/(x1-x0)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(Hh-pt-pb),z=Y(0);
+  const pts=a=>a.map((v,i)=>`${X(xs[i]).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const uid=Math.random().toString(36).slice(2,7),area=`M${X(x0)},${z} L${pts(tt).replace(/ /g,' L')} L${X(x1)},${z}Z`;
+  let g='';const xs_=niceStep((x1-x0)*(W<520?1.6:1));for(let x=Math.ceil(x0/xs_)*xs_;x<=x1;x+=xs_)g+=`<line x1="${X(x)}" x2="${X(x)}" y1="${pt}" y2="${Hh-pb}" stroke="var(--line)"/><text x="${X(x)}" y="${Hh-10}" text-anchor="middle" font-size="12" fill="var(--mute)">${fmt(x)}</text>`;
+  const ys=niceStep(hi-lo);for(let v=Math.ceil(lo/ys)*ys;v<=hi;v+=ys)g+=`<text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(v||0)}</text>`;
+  let s=`<defs><clipPath id="a${uid}"><rect x="0" y="0" width="${W}" height="${z}"/></clipPath><clipPath id="b${uid}"><rect x="0" y="${z}" width="${W}" height="${Hh}"/></clipPath></defs>${g}
+  <path d="${area}" fill="var(--upbg)" clip-path="url(#a${uid})"/><path d="${area}" fill="var(--dnbg)" clip-path="url(#b${uid})"/>
+  <line x1="${pl}" x2="${W-pr}" y1="${z}" y2="${z}" stroke="var(--mute)" stroke-width="1.2"/>
+  <line x1="${X(S0)}" x2="${X(S0)}" y1="${pt}" y2="${Hh-pb}" stroke="var(--mute)" stroke-dasharray="3 4"/><text x="${X(S0)+4}" y="${pt+12}" font-size="12" fill="var(--mute)">现价 ${fmt(S0)}</text>
+  <polyline points="${pts(sp)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/>
+  ${H.t!=='none'?`<polyline points="${pts(hd)}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="6 4"/>`:''}
+  <polyline points="${pts(tt)}" fill="none" stroke="var(--ink)" stroke-width="2.8" stroke-linejoin="round"/>`;
+  if(o.mark!==undefined){const v=pnl(H,E,o.mark,h,db).tot;s+=`<line x1="${X(o.mark)}" x2="${X(o.mark)}" y1="${z}" y2="${Y(v)}" stroke="var(--gold)" stroke-width="2"/><circle cx="${X(Math.min(x1,Math.max(x0,o.mark)))}" cy="${Y(v)}" r="7" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/>`}
+  svg.innerHTML=s};
+ if(svg._ro)svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);draw();
+}
+function pathChart(svg,path,lines=[]){const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const vals=path.concat(lines.map(l=>l.v));let lo=Math.min(...vals),hi=Math.max(...vals);const pd=(hi-lo)*.1||50;lo-=pd;hi+=pd;
+ const pl=56,pr=60,pt=12,pb=24,X=i=>pl+i/(path.length-1)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+ let s='';const st=niceStep(hi-lo);for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(v)}</text>`;
+ lines.forEach(l=>s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(l.v)}" y2="${Y(l.v)}" stroke="${l.c}" stroke-dasharray="5 4"/><text x="${W-pr+4}" y="${Y(l.v)+4}" font-size="12" fill="${l.c}">${l.t}</text>`);
+ const end=path[path.length-1],c=end>=path[0]?'var(--up)':'var(--dn)';
+ s+=`<polyline points="${path.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.5"/><circle cx="${X(path.length-1)}" cy="${Y(end)}" r="5" fill="${c}"/><text x="${pl}" y="${H-6}" font-size="12" fill="var(--mute)">第 1 天</text><text x="${W-pr}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">第 ${path.length-1} 天</text>`;
+ svg.innerHTML=s};if(svg._ro)svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);draw()}
+function simPath(S0,iv,days){const p=[S0],sd=iv/Math.sqrt(244);for(let i=0;i<days;i++){let z=0;for(let k=0;k<6;k++)z+=Math.random();z=(z-3)*Math.SQRT2;let r=Math.max(-.04,Math.min(.04,z*sd));p.push(p[p.length-1]*(1+r))}return p.map(v=>Math.round(v))}
+
+/* ================= 答题引擎 ================= */
+function mk(q,right,wrongs,e,extra={}){const w=[...new Set(wrongs.filter(x=>x!==right))].slice(0,3);const o=shuf([right,...w]);return Object.assign({q,o,k:o.indexOf(right),e},extra)}
+const progH=(n,i)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?'ok':''}"></i>`).join('')}</div>`;
+function runQuiz(box,cfg){let i=0,ok=0;
+ const next=()=>{if(i>=cfg.n)return fin();const c=cfg.gen(i);
+  box.innerHTML=progH(cfg.n,i)+(c.ctx?`<div class="ctx">${c.ctx}</div>`:'')+(c.fig?`<div class="fig sm" style="margin-top:10px"><svg></svg></div><div class="legend"><span><i class="s"></i>现货（不保值）</span><span><i class="h"></i>保值工具</span><span><i></i>合计</span><span>横轴：到期期货价 · 纵轴：元/吨</span></div>`:'')+
+   `<div class="q">${c.q}</div><div class="opts">${c.o.map((o,j)=>`<button class="opt" data-i="${j}">${o}</button>`).join('')}</div><div class="fb"></div><div class="row"><button class="btn nextB" disabled>${i<cfg.n-1?'下一题':'看成绩'}</button><span class="note" style="margin:0">第 ${i+1} / ${cfg.n} 题 · 已答对 ${ok}</span></div>`;
+  if(c.fig)hchart(box.querySelector('svg'),c.fig.H,c.fig.E,c.fig.o||{});
+  let ans=false;box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ans)return;ans=true;const j=+b.dataset.i,r=j===c.k;if(r)ok++;
+   box.querySelectorAll('.opt').forEach((x,m)=>{x.disabled=true;if(m===c.k)x.classList.add('right');else if(m===j)x.classList.add('wrong')});
+   const fb=box.querySelector('.fb');fb.innerHTML=(r?'<b>对。</b>':'<b>差一点。</b>正确答案：'+c.o[c.k]+'<br>')+c.e;fb.classList.add('on');box.querySelector('.nextB').disabled=false});
+  box.querySelector('.nextB').onclick=()=>{i++;next()}};
+ const fin=()=>{const pass=ok>=cfg.pass;P[cfg.key]=Math.max(P[cfg.key]||0,ok);if(pass)P[cfg.key+'Pass']=1;save();
+  box.innerHTML=`<div class="done"><div class="big disp">${ok} / ${cfg.n}</div><p>${pass?'<b>过关！</b>'+(cfg.passMsg||''):`还差 ${cfg.pass-ok} 题。看一眼上面的口诀和图鉴，再来一轮，题目每次都会变。`}</p><div class="row" style="justify-content:center"><button class="btn" id="again">再来一轮</button><a class="btn ghost" href="#home">回首页</a></div></div>`;
+  box.querySelector('#again').onclick=()=>runQuiz(box,cfg)};
+ next();
+}
+
+/* ================= 第1关 敞口 ================= */
+function genExp(){const p=pick(PL),N=pick([500,800,1000,1500,2000,2500,3000]),l=N/5,M=Math.round(N*pick([.3,.4,.6])/100)*100,r=(N-M),lr=r/5;
+ const D=x=>`怕跌 · 卖出期货 ${x} 手`,U=x=>`怕涨 · 买入期货 ${x} 手`,Z='没有绝对价格敞口 · 不用期货保值';
+ const C=[
+  ()=>[`仓库里有 ${N} 吨${p.n}库存，还没卖出去。`,D(l),[U(l),D(N),Z],`手里有货 = 现货多头：价格跌，货就贬值，所以<b>怕跌</b>，用<b>卖出期货</b>对冲。${N} 吨 ÷ 5 = <b>${l} 手</b>。`],
+  ()=>[`和${p.buyer}签了一口价销售合同 ${N} 吨${p.n}，价格已经定死，货还没采购。`,U(l),[D(l),U(N),Z],`卖出去了却还没有货 = 现货空头：以后去买货，价格涨了就亏，所以<b>怕涨</b>，用<b>买入期货</b>先把采购成本锁住。`],
+  ()=>[`一口价从${p.sup}采购了 ${N} 吨${p.n}，下游买家还没谈好。`,D(l),[U(l),D(N),Z],`采购价已定、卖价没定 = 和库存一样是多头，<b>怕跌</b>。`],
+  ()=>[`今天一口价从${p.sup}采购 ${N} 吨，同一天又一口价卖给下游 ${N} 吨。`,Z,[D(l),U(l),`两边各做 ${l} 手`],`买价和卖价都定了，利润已经锁住，这叫<b>背靠背</b>，没有绝对价格敞口。再做期货反而<b>制造</b>了风险。`],
+  ()=>[`仓库里有 ${N} 吨一口价采购的${p.n}，刚和客户签了<b>点价销售</b>：售价 = 客户点价时的期货价 + 约定基差。客户还没点价。`,D(l),[U(l),Z,D(N)],`成本已定，卖价跟着期货走：期货跌，卖价跟着跌，所以<b>怕跌</b>。卖出期货，客户点价时再买入平仓。`],
+  ()=>[`向${p.sup}<b>点价采购</b> ${N} 吨（采购价 = 期货价 + 基差，还没点价），这批货已经一口价卖给下游。`,U(l),[D(l),Z,U(N)],`卖价已定，买价跟着期货走：期货涨，采购成本跟着涨，所以<b>怕涨</b>。买入期货，向供应商点价时再卖出平仓。`],
+  ()=>[`向${p.sup}点价采购 ${N} 吨，同时点价卖给下游 ${N} 吨，两边都还没点价。`,Z,[D(l),U(l),`两边各做 ${l} 手`],`买价和卖价都跟着期货走，期货涨跌两边抵消，只剩<b>基差</b>的风险（采购基差和销售基差之差）。不用期货，盯好两边的点价时点即可。`],
+  ()=>[`仓库里有 ${N} 吨${p.n}，其中 ${M} 吨已经一口价卖出、还没发货。`,D(lr),[D(l),U(lr),D(M/5)],`已经一口价卖掉的 ${M} 吨价格锁住了，不算敞口。真正怕跌的是剩下的 ${r} 吨 = <b>${lr} 手</b>。`],
+  ()=>[`一口价卖给下游 ${N} 吨，已经一口价采购到 ${M} 吨，还差 ${r} 吨没买。`,U(lr),[U(l),D(lr),U(M/5)],`已买到的 ${M} 吨和卖出的对上了；还没买的 ${r} 吨在怕涨，买入 <b>${lr} 手</b>。`],
+  ()=>[`仓库 ${N} 吨库存已经卖出 ${l} 手期货保值。今天这批库存全部一口价卖掉了。`,`买入平仓 ${l} 手空单`,[`继续持有空单`,`再卖出 ${l} 手`,`买入平仓 ${N} 手空单`],`现货卖掉后敞口没了，空单就从"保险"变成了<b>投机</b>。要在现货定价的<b>同时</b>平掉对应手数：${l} 手。`]];
+ const [ctx,right,w,e]=pick(C)();return mk('该怎么办？',right,w,e,{ctx:`<span class="tag">${p.n} ${p.ex}</span>${ctx}`})}
+
+/* ================= 第2关 工具箱 ================= */
+let LAB={p:'SF',E:1,tons:1000,t:'pro',d1:100,d2:300,d3:400,h:100,days:60,iv:18,db:0},LM=0;
+const LABM=[
+ {t:'库存怕跌 · 买保护',d:'硅铁库存 1,000 吨。孟总："<b>不想放弃上涨</b>，但最坏每吨亏损（含保费）不能超过 250 元。"',set:{p:'SF',E:1,tons:1000,t:'none',days:60},chk:(H,m)=>LAB.t==='pro'&&LAB.h===100&&m.w>=-250,hint:'选"买保护"。看跌行权价离现价越近保护越好，但保费越贵；找一个"保费 + 虚值距离"不超过 250 的档位。'},
+ {t:'库存怕跌 · 零成本领口',d:'同样的库存，这次孟总说："<b>一分钱保费都不想付</b>，可以放弃一部分上涨。"做到净保费绝对值不超过 15 元/吨。',set:{p:'SF',E:1,tons:1000,t:'none',days:60},chk:(H,m)=>(LAB.t==='zcol'||LAB.t==='col')&&LAB.h===100&&Math.abs(H.prem)<=15,hint:'用"零成本领口"：它会自动找一个看涨，让卖看涨收的钱抵掉买看跌的钱。保护价越高，被卖掉的上涨就越多。'},
+ {t:'一口价卖出 · 期货锁死',d:'工业硅一口价卖给下游 500 吨，货还没采购，订单利润只有 60 元/吨。孟总："<b>必须锁死</b>。"',set:{p:'SI',E:-1,tons:500,t:'none',days:30},chk:()=>LAB.t==='fut'&&LAB.h===100&&LAB.E===-1,hint:'利润太薄，任何保费都吃不消，只能用期货。注意方向：怕涨要<b>买入</b>期货，手数 = 500 ÷ 5。'},
+ {t:'一口价卖出 · 买看涨封顶',d:'还是工业硅一口价卖出未采购，但订单利润有 500 元/吨，孟总想<b>保留价格下跌时的采购便宜</b>。要求：保费不超过 200 元/吨，最坏每吨亏损不超过 450 元。',set:{p:'SI',E:-1,tons:500,t:'none',days:60},chk:(H,m)=>LAB.t==='pro'&&LAB.h===100&&H.prem<=200&&m.w>=-450,hint:'买看涨。60 天太贵的话，试试把期限缩短到 30 天（和采购计划对齐），再调行权价。'},
+ {t:'库存怕跌 · 海鸥',d:'硅铁库存。孟总："不付保费，但零成本领口保护价太低了。<b>极端暴跌我认了</b>。"要求：净保费 ≤ 0，且期货跌 8% 时每吨亏损不超过 120 元。',set:{p:'SF',E:1,tons:1000,t:'none',days:60},chk:(H,m)=>LAB.t==='sea'&&LAB.h===100&&H.prem<=0&&pnl(H,1,H.S0*.92,1).tot>=-120,hint:'海鸥 = 买看跌 + 卖更低的看跌 + 卖看涨。买的看跌靠近现价（保护好），卖更低的看跌和看涨来凑钱。下方卖出的看跌要低于 5,244（跌 8% 的位置）。'},
+ {t:'看见基差风险',d:'硅铁库存用期货 100% 保值，然后把"基差变化"拖到 −200 或更低。保值后还亏多少？',set:{p:'SF',E:1,tons:1000,t:'none',days:60},chk:()=>LAB.t==='fut'&&LAB.h===100&&LAB.db<=-200,hint:'选"期货锁死"、比例 100%，再拖最下面的基差滑块。',done:'看到了吗：黑线整条平移到 −200。期货只能锁住<b>盘面价</b>，现货比期货多跌的那部分（基差走弱）还是你的。72# 硅铁和期货交割品 75 硅铁规格不同，基差波动会更大，这叫<b>交叉套保</b>的基差风险。'}];
+function labH(){const p=PRODS[LAB.p];const pr=Object.assign({},p,{S0:p.S0});return build(LAB.t,LAB.E,p.S0,{d1:LAB.d1,d2:LAB.d2,d3:LAB.d3,T:LAB.days/365,iv:LAB.iv/100})}
+function labCtrl(){const c=document.getElementById('labCtrl'),p=PRODS[LAB.p];
+ const seg=(k,arr)=>`<div class="seg" data-k="${k}">${arr.map(([v,t])=>`<button data-v="${v}" class="${String(LAB[k])===String(v)?'on':''}">${t}</button>`).join('')}</div>`;
+ const sl=(k,t,mn,mx,st,u='')=>`<div class="sl"><label for="s_${k}"><span>${t}</span><b id="o_${k}">${LAB[k]}${u}</b></label><input type="range" id="s_${k}" data-k="${k}" data-u="${u}" min="${mn}" max="${mx}" step="${st}" value="${LAB[k]}"></div>`;
+ const E=LAB.E,t=LAB.t,pw=E>0?'看跌':'看涨',gw=E>0?'看涨':'看跌';
+ c.innerHTML=`<div class="lbl">品种</div>${seg('p',[['SF','硅铁 '+fmt(PRODS.SF.S0)],['SI','工业硅 '+fmt(PRODS.SI.S0)]])}
+ <div class="lbl">业务敞口</div>${seg('E',[[1,'怕跌：库存 / 一口价买入'],[-1,'怕涨：一口价卖出未采购']])}
+ <div class="lbl">数量</div>${seg('tons',[[500,'500 吨'],[1000,'1,000 吨'],[2000,'2,000 吨']])}
+ <div class="lbl">保值工具</div>${seg('t',[['none','不保值'],...TOOLS.map(x=>[x,TS[x]])])}
+ ${t==='none'||t==='fut'?'':`${['pro','col','zcol','sea'].includes(t)?sl('d1',`买入${pw}：离现价往外几档 ×100`,0,600,100):''}${['col','sea','cov'].includes(t)?sl('d2',`卖出${gw}：离现价往外 ×100`,0,1200,100):''}${t==='sea'?sl('d3',`再卖一张${pw}：比买的那张再往外`,100,1000,100):''}`}
+ ${t==='none'?'':sl('h','保值比例',0,100,10,'%')}
+ ${['none','fut'].includes(t)?'':`<div class="lbl">期权期限</div>${seg('days',[[30,'30 天'],[60,'60 天'],[90,'90 天']])}${sl('iv','隐含波动率',10,40,1,'%')}`}
+ ${sl('db','到期时基差变化（元/吨）',-400,400,20)}
+ <p class="note">基差变化 = 现货涨跌 − 期货涨跌。负数表示现货比期货跌得多（基差走弱），对多头库存不利。</p>`;
+ c.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=s.dataset.k;let v=b.dataset.v;LAB[k]=['E','tons','days'].includes(k)?+v:v;if(k==='p')LAB.iv=Math.round(PRODS[v].iv*100);labCtrl()}));
+ c.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{LAB[r.dataset.k]=+r.value;document.getElementById('o_'+r.dataset.k).textContent=r.value+r.dataset.u;labDraw()});
+ labDraw()}
+function labDraw(){const p=PRODS[LAB.p],H=labH(),h=LAB.h/100,m=worst(H,LAB.E,LAB.t==='none'?1:h,LAB.db);
+ hchart(document.getElementById('labFig'),H,LAB.E,{h:LAB.t==='none'?1:h,db:LAB.db});
+ document.getElementById('labLegs').innerHTML=`${LAB.E>0?'怕跌':'怕涨'} ${fmt(LAB.tons)} 吨${p.n} ＋ ${legTxt(H)}${LAB.t!=='none'&&LAB.h<100?`（比例 ${LAB.h}%）`:''}`;
+ const lots=LAB.tons/5*h,premT=H.prem*h,mg=LAB.t==='fut'?lots*5*p.S0*MR:0;
+ const kv=[['期货/期权手数',LAB.t==='none'?'0':fmt(lots)+' 手'],[premT>=0?'净保费（付出）':'净保费（收到）',`${fmt(Math.abs(premT))} 元/吨`],['保费总额',`${wan(Math.abs(premT)*LAB.tons)} 万元`],['最坏每吨',`<span class="${m.w<0?'dn':'up'}">${sg(m.w)}</span>`],['最好每吨',m.b>H.S0*.35?'不封顶':`<span class="${m.b<0?'dn':'up'}">${sg(m.b)}</span>`],['期货保证金（10% 示意）',mg?wan(mg)+' 万元':'—']];
+ document.getElementById('labKv').innerHTML=kv.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ document.getElementById('labTxt').innerHTML=LAB.t==='none'?'不保值：灰线就是你的全部盈亏，价格往不利方向走多少，你就亏多少。':BOOK[LAB.t].one(LAB.E);
+ labMis()}
+function labMis(){const box=document.getElementById('labMis');const done=P.lab||[];
+ const m=LABM[LM];box.innerHTML=`<div class="mis">${LABM.map((x,i)=>`<button data-i="${i}" class="${i===LM?'on':''}"><i>${done.includes(i)?'✅':i+1}</i>${x.t}</button>`).join('')}</div>
+ <p style="margin:12px 0 0"><b>任务 ${LM+1}：</b>${m.d}</p><div class="row" style="margin-top:10px"><button class="btn ghost" id="mSet">按任务设好业务</button><button class="btn" id="mChk">检查</button><button class="btn ghost" id="mHint">提示</button></div><div class="fb" id="mFb"></div>`;
+ box.querySelectorAll('.mis button').forEach(b=>b.onclick=()=>{LM=+b.dataset.i;labMis()});
+ box.querySelector('#mSet').onclick=()=>{Object.assign(LAB,m.set,{h:100,db:0,iv:Math.round(PRODS[m.set.p].iv*100)});labCtrl()};
+ box.querySelector('#mHint').onclick=()=>{const f=box.querySelector('#mFb');f.innerHTML=m.hint;f.classList.add('on')};
+ box.querySelector('#mChk').onclick=()=>{const H=labH(),mm=worst(H,LAB.E,LAB.h/100,0),f=box.querySelector('#mFb');
+  const okBiz=LAB.p===m.set.p&&LAB.E===m.set.E;const ok=okBiz&&m.chk(H,mm);
+  f.innerHTML=ok?`<b class="up">完成！</b>${m.done||''}`:(!okBiz?'先点"按任务设好业务"，品种和敞口要和任务一致。':'还没满足要求。'+m.hint);f.classList.add('on');
+  if(ok&&!done.includes(LM)){P.lab=[...done,LM];if(P.lab.length>=LABM.length)P.labPass=1;save();const f2=f.innerHTML;labMis();const nf=document.getElementById('mFb');nf.innerHTML=f2+(P.labPass?'<br><b>6 个任务全部完成，第 2 关通过。</b>':'');nf.classList.add('on')}}}
+
+/* ================= 图鉴 / 决策表 ================= */
+const BOOK={
+ fut:{n:'期货锁死',st:'怕跌：卖出期货；怕涨：买入期货。手数 = 吨数 ÷ 5。',cost:'不付保费；要交保证金，不利方向会追保',pro:'把盘面价完全锁住',give:'有利方向的全部收益',risk:'基差变化、追加保证金占用资金',when:'订单利润薄、必须锁死；或老板只要求简单、确定',one:E=>`期货锁死：黑线几乎是一条水平线，涨跌都和你无关，剩下的只有基差。代价是有利方向的收益全部交给了期货，而且${E>0?'上涨':'下跌'}时期货端浮亏要追加保证金。`},
+ pro:{n:'买保护（保护性看跌 / 看涨封顶）',st:'怕跌：买入看跌；怕涨：买入看涨。',cost:'一次性付保费，不占保证金、不会追保',pro:'保底价（怕跌）或封顶价（怕涨）以外全保',give:'只是保费',risk:'保费在 IV 高时很贵；价格不动时保费白付',when:'要保底/封顶、又想保留有利方向，愿意付保费；资金紧不想被追保',one:E=>`买保护：黑线在${E>0?'左边':'右边'}被一块"地板"托住，${E>0?'右边上涨':'左边下跌'}的好处全部保留，代价是整条线下移一个保费。`},
+ col:{n:'领口',st:'怕跌：买看跌 + 卖更高的看涨；怕涨：买看涨 + 卖更低的看跌。',cost:'少付或不付（卖出那张收的钱抵保费）',pro:'保护价以外全保',give:'让出价以外的有利收益',risk:'卖出期权要交保证金',when:'想要保护，但不想多付保费，愿意放弃一部分有利方向',one:E=>`领口：黑线两头都被压平，下有地板、上有天花板。卖出的${E>0?'看涨':'看跌'}帮你付了大部分保费。`},
+ zcol:{n:'零成本领口',st:'领口的特例：先定保护价，再找一个让两边保费相抵的让出价。',cost:'净保费约为 0',pro:'保护价以外全保',give:'让出价以外的有利收益',risk:'IV 高时让出价会离现价很近；卖出期权要保证金',when:'老板一句"不付保费"，又要实打实的保护',one:E=>`零成本领口：程序自动找了一张${E>0?'看涨':'看跌'}，它的保费正好抵掉买入的${E>0?'看跌':'看涨'}。保护越好，让出去的就越多，天下没有免费的午餐。`},
+ sea:{n:'海鸥',st:'怕跌：买看跌 + 卖更低的看跌 + 卖看涨；怕涨：买看涨 + 卖更高的看涨 + 卖看跌。',cost:'净保费约为 0 或收钱',pro:'只保护"买的那张"到"再卖那张"之间的一段',give:'有利收益被封顶 + 极端行情的保护',risk:'跌（涨）穿下方卖出的行权价后，又开始一元一元地亏',when:'不付保费、要比零成本领口更好的保护价，并且判断极端行情概率小',one:E=>`海鸥：中间一段被保护得很好，但${E>0?'跌穿下方卖出的看跌后':'涨穿上方卖出的看涨后'}，黑线又开始往下走，这就是海鸥的"翅膀尖"。场外报价里很常见，签之前一定看清楚这个尖。`},
+ cov:{n:'备兑增厚（卖看涨 / 卖看跌）',st:'怕跌（有库存）：卖出看涨；怕涨：卖出看跌。',cost:'收保费',pro:'几乎没有保护，只有收到的那点保费',give:'有利方向超过行权价的收益',risk:'不利方向大幅波动时基本没保护',when:'长期周转底仓，判断横盘，只想增厚收益。<b>它不是保值</b>',one:E=>`备兑增厚：收到的保费让黑线整体抬高一点，但${E>0?'下跌':'上涨'}时几乎没有保护，只是多了一点缓冲。把它当成"给库存收租"，不要当成保险。`}};
+const DTABLE=[['订单利润薄，必须把价格完全锁死','期货锁死'],['要保底/封顶，还要保留有利方向，愿付保费','买保护'],['资金紧，不想占保证金、不想被追保','买保护'],['不想付保费，可以放弃一部分有利方向','零成本领口（或领口）'],['不想付保费，嫌领口保护价太差，能接受极端行情没保护','海鸥'],['长期底仓、判断横盘，只想增厚收益（不是保值）','备兑增厚'],['看好有利方向，只保一部分','期货，比例 30–60%']];
+const dtableH=()=>`<b>选工具决策表</b><div class="scroll"><table class="t" style="margin-top:8px"><tr><th>老板/业务的要求</th><th>首选</th></tr>${DTABLE.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</table></div>`;
+function bookView(){const b=document.getElementById('bookBox');
+ b.innerHTML=`<div class="panel" style="max-width:860px;margin-bottom:18px">${dtableH()}</div>`+TOOLS.map(t=>{const I=BOOK[t];return `<div class="panel bk"><div><h3 style="font-size:24px">${I.n}</h3><p style="margin:8px 0 0"><b>结构：</b>${I.st}</p><p style="margin:6px 0 0"><b>成本：</b>${I.cost}</p><p style="margin:6px 0 0"><b>保护：</b>${I.pro}</p><p style="margin:6px 0 0"><b>放弃：</b>${I.give}</p><p style="margin:6px 0 0"><b>剩下的风险：</b>${I.risk}</p><p style="margin:6px 0 0"><b>什么时候用：</b>${I.when}</p></div><div><div class="fig sm"><svg data-t="${t}"></svg></div><p class="note">${legTxt(build(t,1,5700,{d1:100,d2:300,d3:400,T:60/365,iv:.18}))}</p></div></div>`}).join('')+
+ `<div class="panel" style="margin-bottom:14px"><h3 style="font-size:24px">场外与含权贸易结构</h3><div class="scroll"><table class="t" style="margin-top:10px">
+ <tr><th>结构</th><th>本质</th><th>谁会要</th><th>贸易商怎么对冲 / 报价</th><th>要盯的风险</th></tr>
+ <tr><td><b>封顶价销售</b></td><td>卖给客户一张看涨（行权价 = 封顶价）</td><td>怕涨的钢厂、有机硅厂</td><td>买入同样的看涨；保费 + 利润加进基差（升水）</td><td>客户点价时点要和期权到期对齐</td></tr>
+ <tr><td><b>保底价采购</b></td><td>卖给上游一张看跌（行权价 = 保底价）</td><td>怕跌的硅铁厂、工业硅厂</td><td>买入同样的看跌；保费 + 利润从采购基差里扣（贴水）</td><td>保底量大时期权流动性</td></tr>
+ <tr><td><b>区间价</b></td><td>给客户封顶 + 让客户给出保底，等于领口</td><td>只想把价格框在区间里的客户</td><td>买看涨 + 卖看跌，基本零成本</td><td>跌破保底时客户要按保底价付款，客户信用风险</td></tr>
+ <tr><td><b>累购 / 累沽</b></td><td>每天按优惠价 K 买（卖）一份；价格不利时双倍；有利到敲出价就结束</td><td>想买得比市价便宜的下游 / 想卖得比市价贵的上游</td><td>通常由期货公司风险管理子公司报价、对冲</td><td>不利行情下双倍成交，亏损会被放大，被称为"I kill you later"</td></tr>
+ <tr><td><b>保险 + 期货</b></td><td>企业或农户买价格保险 → 保险公司向期货公司风险管理子公司买场外看跌 → 子公司在期货市场复制对冲</td><td>小农户、合作社、中小企业</td><td>保费常有财政或交易所补贴</td><td>保险赔付以期货价计算，与当地现货价存在基差</td></tr>
+ </table></div></div>`;
+ b.querySelectorAll('svg[data-t]').forEach(s=>hchart(s,build(s.dataset.t,1,5700,{d1:100,d2:300,d3:400,T:60/365,iv:.18}),1))}
+
+/* ================= 第3关 四兄弟 ================= */
+const CONS=[
+ {k:'lock',t:(E,m)=>`订单利润只有 ${m} 元/吨，孟总："把价格风险<b>完全锁死</b>，别的不要。"`,best:['fut'],r:[80,100]},
+ {k:'keep',t:E=>`孟总判断后面价格可能往<b>${E>0?'上':'下'}</b>走，要<b>保留${E>0?'上涨':'下跌'}的好处</b>，可以花一点保费。`,best:['pro'],r:[80,100]},
+ {k:'zero',t:E=>`孟总："<b>不付保费</b>，可以放弃一部分${E>0?'上涨':'下跌'}的好处，但${E>0?'下跌':'上涨'}要实打实地保住。"`,best:['zcol','col'],r:[80,100]},
+ {k:'sea',t:E=>`孟总："<b>不付保费</b>，零成本领口的保护价太差了。极端${E>0?'暴跌':'暴涨'}的概率很小，那一段我认了。"`,best:['sea'],r:[80,100]},
+ {k:'cash',t:E=>`公司资金紧张，<b>不想占用保证金、更不想被追保</b>，但要防大幅${E>0?'下跌':'上涨'}。`,best:['pro'],r:[80,100]},
+ {k:'flat',t:()=>`这是长期周转的底仓，判断未来一个月<b>横盘</b>，孟总只想在库存上<b>增厚一点收益</b>。`,best:['cov'],r:[30,100],invOnly:true},
+ {k:'half',t:E=>`孟总看好${E>0?'上涨':'下跌'}，但怕看错："<b>只保一半</b>，用最简单的工具。"`,best:['fut'],r:[40,60]}];
+function genBro(){const E=pick([1,-1]),p=pick(PL);
+ if(Math.random()<.4){const t=pick(['fut','pro','col','sea','cov']),H=build(t,E,p.S0,{d1:100,d2:300,d3:400,T:60/365,iv:p.iv});
+  return mk('图里黑色合计线对应的是哪种保值？',TN[t](E),shuf(['fut','pro','col','sea','cov'].filter(x=>x!==t)).map(x=>TN[x](E)),BOOK[t].one(E),{ctx:`<span class="tag">${p.n}</span>业务：${E>0?'库存 1 吨，怕跌':'一口价卖出 1 吨未采购，怕涨'}。`,fig:{H,E}})}
+ const pool=CONS.filter(c=>c.k!=='half'&&(!c.invOnly||E>0)),c=pick(pool),biz=E>0?pick([`${p.n}库存 1,000 吨`,`一口价从${p.sup}买入 1,000 吨，下游未定`]):`一口价卖给${p.buyer} 1,000 吨${p.n}，还没采购`;
+ const right=TN[c.best[0]](E),w=shuf(TOOLS.filter(x=>!c.best.includes(x))).map(x=>TN[x](E));
+ return mk('首选哪个工具？',right,w,`${BOOK[c.best[0]].when}，首选<b>${TS[c.best[0]]}</b>。${BOOK[c.best[0]].one(E)}`,{ctx:`<span class="tag">${p.n}</span>${biz}。${c.t(E,pick([40,60,80]))}`})}
+
+/* ================= 第4关 点价 ================= */
+function genPr(){const p=pick(PL),N=pick([500,1000,2000]),l=N/5,C0=p.S0+p.b0+pick([-100,-50,0]),F0=p.S0,B=p.b0+pick([60,80,100,120]),Fp=F0+pick([-400,-300,300,400]),prof=F0+B-C0;
+ const Q=[
+  ()=>mk('客户点价前，公司的敞口和操作是？',`怕跌 · 卖出 ${l} 手期货`,[`怕涨 · 买入 ${l} 手期货`,'没有敞口，等客户点价就行',`怕跌 · 卖出 ${N} 手期货`],'成本已定，售价跟着期货走：期货跌，售价跟着跌，所以怕跌，先卖出期货。',{ctx:`<span class="tag">${p.n}</span>一口价采购 ${N} 吨入库，然后和客户签了点价销售合同：售价 = 客户点价时的期货价 + 约定基差。`}),
+  ()=>mk('客户今天点价了（全部 '+N+' 吨），你要马上做什么？',`买入平仓 ${l} 手空单`,[`继续拿着空单，等期货再跌`,`再卖出 ${l} 手`,`只平一半，留一半看行情`],'客户点价的那一刻售价就定了，敞口消失，空单必须同时平掉，否则就是裸空投机。这叫<b>点价与平仓同步</b>。',{ctx:`<span class="tag">${p.n}</span>库存 ${N} 吨已卖出 ${l} 手期货保值，客户按点价合同销售。`}),
+  ()=>mk('这笔生意每吨赚多少？',`${fmt(prof)} 元/吨`,[`${fmt(prof+(Fp-F0))} 元/吨`,`${fmt(prof-(Fp-F0))} 元/吨`,`${fmt(B)} 元/吨`],`现货：卖价 ${fmt(Fp)} + ${fmt(B)} − 成本 ${fmt(C0)}；期货：${fmt(F0)} 开空、${fmt(Fp)} 平仓。两者相加 = F₀ + B − C = ${fmt(F0)} + ${fmt(B)} − ${fmt(C0)} = <b>${fmt(prof)}</b>，和客户点在哪里无关。`,{ctx:`<span class="tag">${p.n}</span>采购成本 C = ${fmt(C0)}，卖出期货开仓价 F₀ = ${fmt(F0)}，约定基差 B = ${sg(B)}。客户最终在期货 ${fmt(Fp)} 点价，你同时平仓。`}),
+  ()=>mk('最需要警惕的风险是？','期货大涨时空单浮亏要追保，而货款还没收回；客户可能拖着不点、甚至违约',['期货大跌，客户会多付钱','没有风险，已经保值了','基差一定会走强'],'延期点价：货已经给了客户，价格却还没定。期货大涨时，你的空单每天浮亏追保，货款却要等客户点价后才收；客户这时点价要付更多钱，往往拖延，甚至违约。所以延期点价要收<b>定金/保证金</b>、设<b>点价截止日</b>，并做<b>客户授信</b>。',{ctx:`<span class="tag">${p.n}</span>延期点价：货已经发给客户，客户可以在 2 个月内任选时间点价。公司已经卖出期货保值。期间期货上涨了 ${pick([600,800,1000])} 元。`}),
+  ()=>mk('敞口和操作是？',`怕涨 · 买入 ${l} 手期货，向供应商点价时卖出平仓`,[`怕跌 · 卖出 ${l} 手期货`,'没有敞口',`怕涨 · 买入 ${N} 手期货，永远不平`],'卖价已定、采购价跟着期货走 → 怕涨，买入期货；向供应商点价那一刻卖出平仓。',{ctx:`<span class="tag">${p.n}</span>向${p.sup}点价采购 ${N} 吨（采购价 = 期货价 + 基差，未点价），同时一口价卖给下游 ${N} 吨。`}),
+  ()=>{const df=pick([-300,-400]),ds=df+pick([100,-100]);return mk('保值后每吨实际盈亏？',`${sg(ds-df)} 元/吨`,[`${sg(ds)} 元/吨`,`${sg(-df)} 元/吨`,'0 元/吨'],`现货 ${sg(ds)}，期货空单 ${sg(-df)}，合计 ${sg(ds-df)}。保值后剩下的就是<b>基差变化</b>：${ds-df>0?'现货跌得比期货少，基差走强，对库存多头有利':'现货跌得比期货多，基差走弱，对库存多头不利'}。`,{ctx:`<span class="tag">${p.n}</span>库存卖出期货 100% 保值。一个月后期货跌了 ${-df} 元，现货跌了 ${-ds} 元。`})},
+  ()=>mk('你应该怎么平仓？','按每次点价的数量分批买入平仓',['第一次点价时全部平掉','等全部点完再一次平','不平，留着对冲下一单'],'每点一批，那一批的敞口就消失了，对应手数要同步平掉，剩下没点的继续保值。',{ctx:`<span class="tag">${p.n}</span>客户合同 ${N} 吨，分三次点价，第一次点了 ${Math.round(N/3/100)*100} 吨。`}),
+  ()=>mk('最大的操作风险是？','期货封涨停，买不回空单：现货价格已经按涨停价定了，期货却平不掉',['客户点价太便宜','期权到期','基差走强'],'点价合同要写清楚：盘面涨跌停或无法成交时怎么处理（顺延、按收盘价、按结算价等）。否则售价定了、空单平不掉，第二天可能高开继续亏。',{ctx:`<span class="tag">${p.n}</span>客户要求"按点价时的盘面实时价成交"，而这天期货直接涨停封板。`}),
+  ()=>mk('这一点额外的风险叫什么？','交叉套保的基差（品级）风险',['信用风险','流动性风险','行权风险'],'72# 硅铁和交割标准品 75 硅铁不是同一个东西，两者的价差会变化。用 75 的期货去对冲 72 的现货，这部分价差变化对冲不掉，这叫交叉套保。工业硅也一样：553、441 等牌号和期货交割品的价差会波动。',{ctx:'公司卖的是 72# 硅铁，郑商所期货交割的是 75 硅铁（FeSi75-B）。'})];
+ return pick(Q)()}
+
+/* ================= 第5关 实战 ================= */
+const BIZ=[
+ {k:'inv',E:1,t:(p,N,d)=>`${p.n}库存 ${fmt(N)} 吨，计划 ${d} 天内陆续卖出，售价随行就市。`},
+ {k:'buy',E:1,t:(p,N,d)=>`一口价从${p.sup}采购 ${fmt(N)} 吨${p.n}，下游还没谈好，预计 ${d} 天内出货。`},
+ {k:'sell',E:-1,t:(p,N,d)=>`一口价卖给${p.buyer} ${fmt(N)} 吨${p.n}，${d} 天后交货，货还没采购。`},
+ {k:'pt',E:1,t:(p,N,d)=>`库存 ${fmt(N)} 吨（一口价采购）已签点价销售，客户 ${d} 天内点价，点价时你同步平仓。`}];
+let RS=null;
+function realStart(){RS={i:0,stars:0,log:[],q:shuf([0,1,2,3,4,5]).map(j=>{const b=BIZ[j%4],p=pick(PL),cs=CONS.filter(c=>!c.invOnly||b.k==='inv'),c=cs[j%cs.length]||pick(cs);return{b,p,c,N:pick([500,1000,1500,2000]),d:pick([30,60]),iv:+(p.iv*pick([.8,1,1.3])).toFixed(3),m:pick([40,60,80])}})};
+ RS.q=shuf(RS.q);realRound()}
+function realRound(){const box=document.getElementById('realBox');if(RS.i>=6)return realEnd();
+ const R=RS.q[RS.i],p=R.p,iv=Math.round(R.iv*100),lvl=R.iv<p.iv*.9?'偏低':R.iv>p.iv*1.15?'偏高':'正常';
+ let ch={E:null,t:null,h:null};
+ box.innerHTML=progH(6,RS.i)+`<div class="realg"><div class="panel"><span class="tag">${p.n} ${p.ex}</span><span class="tag">第 ${RS.i+1} / 6 笔</span><span class="tag">星星 ${RS.stars}</span>
+ <p style="margin:10px 0 0"><b>业务：</b>${R.b.t(p,R.N,R.d)}</p><p style="margin:6px 0 0"><b>行情：</b>期货 ${fmt(p.S0)}，期权隐含波动率 ${iv}%（${lvl}）。</p><p style="margin:6px 0 0"><b>要求：</b>${R.c.t(R.b.E,R.m)}</p>
+ <div class="lbl">① 敞口</div><div class="seg" id="rE"><button data-v="1">怕跌</button><button data-v="-1">怕涨</button></div>
+ <div class="lbl">② 工具</div><div class="seg" id="rT"><p class="note" style="margin:0">先选敞口</p></div>
+ <div class="lbl">③ 保值比例</div><div class="seg" id="rH">${[0,50,80,100].map(v=>`<button data-v="${v}">${v}%</button>`).join('')}</div>
+ <div class="row"><button class="btn" id="rGo" disabled>下单并快进到 ${R.d} 天后</button></div></div>
+ <div><div class="fig sm"><svg id="rFig"></svg></div><div class="legend"><span><i class="s"></i>现货（不保值）</span><span><i class="h"></i>保值工具</span><span><i></i>合计</span><span>横轴：到期期货价 · 纵轴：元/吨</span></div><p class="note" id="rLegs">选好以后，这里预览到期盈亏（元/吨）。</p></div></div><div id="rRes"></div>`;
+ const o={d1:100,d2:300,d3:400,T:R.d/365,iv:R.iv};
+ const prev=()=>{const E=R.b.E,H=ch.t&&ch.E!==null?build(ch.t,ch.E,p.S0,o):Object.assign({},NONE,{S0:p.S0});hchart(box.querySelector('#rFig'),H,E,{h:ch.h===null?1:ch.h/100});
+  if(ch.t)box.querySelector('#rLegs').innerHTML=`${legTxt(H)} · 净保费 ${H.prem>=0?'付':'收'} ${fmt(Math.abs(H.prem))} 元/吨`;
+  box.querySelector('#rGo').disabled=!(ch.E!==null&&ch.t&&ch.h!==null)};
+ const segOn=(id,v)=>box.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(v)));
+ box.querySelectorAll('#rE button').forEach(b=>b.onclick=()=>{ch.E=+b.dataset.v;ch.t=null;segOn('rE',ch.E);
+  const tb=box.querySelector('#rT');tb.innerHTML=['none',...TOOLS].map(t=>`<button data-v="${t}">${TN[t](ch.E)}</button>`).join('');
+  tb.querySelectorAll('button').forEach(x=>x.onclick=()=>{ch.t=x.dataset.v;segOn('rT',ch.t);if(ch.t==='none'){ch.h=0;segOn('rH',0)}prev()});prev()});
+ box.querySelectorAll('#rH button').forEach(b=>b.onclick=()=>{ch.h=+b.dataset.v;segOn('rH',ch.h);if(ch.h===0){ch.t='none';segOn('rT','none')}prev()});
+ prev();
+ box.querySelector('#rGo').onclick=()=>{box.querySelectorAll('.seg button,#rGo').forEach(b=>b.disabled=true);
+  const E=R.b.E,days=Math.round(R.d*244/365),path=simPath(p.S0,R.iv,days),FT=path[path.length-1],db=Math.round(((Math.random()-.5)*2*p.bsd)/10)*10;
+  const H=ch.t==='none'?Object.assign({},NONE,{S0:p.S0}):build(ch.t,ch.E,p.S0,o),h=ch.h/100,Hm=Object.assign({},H,{F:H.F,L:H.L});
+  const rNo=pnl({t:'none',S0:p.S0},E,FT,1,db).tot,rYes=pnl(H,E,FT,h,db).tot;
+  let s1=ch.E===E?1:0,s2=(ch.E===E&&R.c.best.includes(ch.t))?1:0,s3=(ch.h>=R.c.r[0]&&ch.h<=R.c.r[1]&&ch.t!=='none')?1:0;const st=s1+s2+s3;RS.stars+=st;
+  const lots=R.N/5*h;let mgTxt='';if(ch.t==='fut'&&ch.E===E){const adv=E>0?Math.max(...path)-p.S0:p.S0-Math.min(...path);mgTxt=`期货 ${fmt(lots)} 手，初始保证金约 ${wan(lots*5*p.S0*MR)} 万元；期间期货端最大浮亏 ${wan(Math.max(0,adv)*lots*5)} 万元，这部分要随时准备追加。`}
+  if(['col','zcol','sea','cov'].includes(ch.t))mgTxt='卖出期权要交保证金，不利行情时同样可能追加。';
+  const notes=[s1?'':`敞口判断反了：这笔业务是<b>${E>0?'怕跌':'怕涨'}</b>，你按${ch.E>0?'怕跌':'怕涨'}做，等于在原来的风险上又加了一份。`,
+   s2?'':`这个要求的首选是<b>${TS[R.c.best[0]]}</b>：${BOOK[R.c.best[0]].when}。`,
+   s3?'':(R.c.k==='half'?'老板说只保一半，比例应在 40–60%。':ch.t==='none'?'有明确的价格风险却不保值，比例为 0 不得星。':R.c.k==='flat'?'':'要求是防住风险，比例至少 80%。')].filter(Boolean);
+  RS.log.push({p:p.n,b:R.b.k,st,rNo,rYes,N:R.N});
+  box.querySelector('#rRes').innerHTML=`<div class="realg" style="margin-top:16px"><div class="panel"><b>${R.d} 天后</b>：期货 ${fmt(p.S0)} → <b class="${FT>=p.S0?'up':'dn'}">${fmt(FT)}</b>，基差变化 ${sg(db)}。<div class="fig sm" style="min-height:200px;margin-top:8px"><svg id="rPath"></svg></div></div>
+  <div class="panel"><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p style="margin:6px 0 0">不保值：每吨 <b class="${rNo>=0?'up':'dn'}">${sg(rNo)}</b>，合计 <b>${wan(rNo*R.N)} 万元</b><br>你的方案：每吨 <b class="${rYes>=0?'up':'dn'}">${sg(rYes)}</b>，合计 <b>${wan(rYes*R.N)} 万元</b></p>${mgTxt?`<p class="note">${mgTxt}</p>`:''}${notes.length?`<p>${notes.join('<br>')}</p>`:'<p><b>三步都对。</b>不管这次行情让你多赚还是少赚，决策本身是对的。</p>'}<div class="row"><button class="btn" id="rNext">${RS.i<5?'下一笔':'看总结'}</button></div></div></div>`;
+  pathChart(box.querySelector('#rPath'),path,H.L.map(g=>({v:g[1],c:g[2]>0?'var(--brand)':'var(--gold)',t:`${g[2]>0?'买':'卖'}${g[0]==='C'?'涨':'跌'} ${fmt(g[1])}`})));
+  hchart(box.querySelector('#rFig'),H,E,{h,db,mark:FT});
+  box.querySelector('#rNext').onclick=()=>{RS.i++;realRound();window.scrollTo({top:document.getElementById('v-real').offsetTop-10})}}}
+function realEnd(){const box=document.getElementById('realBox'),pass=RS.stars>=14;P.real=Math.max(P.real||0,RS.stars);if(pass)P.realPass=1;save();
+ const tn=RS.log.reduce((s,r)=>s+r.rNo*r.N,0),ty=RS.log.reduce((s,r)=>s+r.rYes*r.N,0);
+ box.innerHTML=`<div class="card"><div class="done"><div class="big disp">${RS.stars} / 18 ★</div><p>${pass?'<b>过关！</b>':'还差 '+(14-RS.stars)+' 颗星。'}六笔合计：不保值 ${wan(tn)} 万元，你的方案 ${wan(ty)} 万元。</p><p class="note">单看一轮的盈亏没有意义：保值的价值是让结果<b>可预期</b>。多玩几轮你会发现，"不保值"偶尔赚得更多，但亏起来的那几次足以吃掉一年利润。</p><div class="row" style="justify-content:center"><button class="btn" id="rAg">再来六笔</button><a class="btn ghost" href="#home">回首页</a></div></div></div>`;
+ box.querySelector('#rAg').onclick=realStart}
+
+/* ================= 第6关 报价台 ================= */
+function genQuote(){const p=pick(PL),T=pick([30,60,90]),iv=p.iv,A=p.S0,gap=pick([200,300,400]),mg=pick([20,30]);
+ const Q=[
+  ()=>mk('你卖给了客户什么？该怎么对冲？',`卖给客户一张 ${fmt(A+gap)} 看涨；去买入同样的看涨`,[`卖给客户一张 ${fmt(A+gap)} 看跌；去买入看跌`,`买了客户一张看涨；去卖出看涨`,'什么都没卖，不用对冲'],`封顶价 = 价格涨过 ${fmt(A+gap)} 时，客户仍按 ${fmt(A+gap)} 结算，超出部分由你承担，这正是一张看涨期权的赔付。你卖出了看涨，就去交易所或场外<b>买回</b>同样的看涨。`,{ctx:`<span class="tag">${p.n}</span>${p.buyer}怕涨，要求点价合同加一条：<b>最终点价不高于 ${fmt(A+gap)}</b>（封顶价），期限 ${T} 天。期货 ${fmt(A)}。`}),
+  ()=>{const c=opt('C',A,A+gap,T/365,iv),q=Math.round((c+mg)/10)*10;return mk('销售基差应该在原来的基础上加多少升水？',`约 ${q} 元/吨`,[mg,Math.round((c*2.2+mg)/10)*10,gap,Math.round(Math.max(10,c/2.5)/10)*10].filter(x=>Math.abs(x-q)>40).map(x=>`约 ${x} 元/吨`),`你要买入 ${fmt(A+gap)} 看涨对冲，成本约 ${fmt(c)} 元/吨，加上你的利润 ${mg} 元/吨 ≈ <b>${q}</b>。这就是含权贸易的定价：<b>期权成本 + 利润 → 升水</b>。`,{ctx:`<span class="tag">${p.n}</span>客户要求封顶价 ${fmt(A+gap)}，期限 ${T} 天，期货 ${fmt(A)}，隐含波动率 ${Math.round(iv*100)}%。公司每吨要赚 ${mg} 元。`})},
+  ()=>{const v=opt('P',A,A-gap,T/365,iv),q=Math.round((v+mg)/10)*10;return mk('你承担了什么风险？采购基差怎么报？',`卖给厂家一张看跌；买入 ${fmt(A-gap)} 看跌对冲，采购基差下调约 ${q} 元/吨`,[`买了厂家一张看跌；不用对冲，基差不变`,`卖给厂家一张看涨；买入看涨，基差上调 ${q}`,`卖给厂家一张看跌；卖出期货对冲，基差不变`],`保底价 = 价格跌破 ${fmt(A-gap)} 时你仍按 ${fmt(A-gap)} 付款，等于卖了一张看跌。买回看跌约 ${fmt(v)} 元/吨，加利润 ${mg}，从采购基差里扣约 <b>${q}</b> 元/吨（贴水）。`,{ctx:`<span class="tag">${p.n}</span>${p.sup}怕跌，要求点价采购合同加一条：<b>点价不低于 ${fmt(A-gap)}</b>（保底价），期限 ${T} 天，期货 ${fmt(A)}，隐含波动率 ${Math.round(iv*100)}%，公司每吨赚 ${mg} 元。`})},
+  ()=>{const cap=A+gap,c=opt('C',A,cap,T/365,iv);let b=null;for(let k=1;k<=30;k++){const K=A-k*100,d=Math.abs(opt('P',A,K,T/365,iv)-c);if(!b||d<b.d)b={K,d}}
+   return mk('保底价定在多少，客户就不用付升水？',`约 ${fmt(b.K)}`,[`约 ${fmt(b.K-400)}`,`约 ${fmt(Math.min(A,b.K+300))}`,`约 ${fmt(A)}`],`客户要封顶（你卖看涨，价值约 ${fmt(c)}），同时给出保底（客户卖给你看跌）。两张保费相等时净成本为零：${fmt(b.K)} 看跌约 ${fmt(opt('P',A,b.K,T/365,iv))} 元/吨。这就是<b>区间价 = 零成本领口</b>。注意：跌破保底价时客户要按保底价付款，你要防的是客户违约。`,{ctx:`<span class="tag">${p.n}</span>${p.buyer}想要区间价：封顶 ${fmt(cap)}，并愿意接受一个保底价，换来不加升水。期限 ${T} 天，期货 ${fmt(A)}，隐含波动率 ${Math.round(iv*100)}%。`})},
+  ()=>mk('这个结构最大的风险是？','价格大跌时每天要按高于市价的 K 买两份，亏损被放大；价格上涨则很快敲出，便宜只占到一点点',['价格上涨时买不到货','没有风险，每天都比市价便宜','只有手续费风险'],'累购的收益是"小而有上限"（涨到敲出价就结束），风险是"大而翻倍"（跌破 K 双倍买）。下游真正想要的往往是"便宜买"，签之前要算清楚最坏情况下要被迫买多少、亏多少。',{ctx:`<span class="tag">${p.n}</span>风险管理子公司给下游推荐累购：每天按 ${fmt(A-150)} 买 10 吨（比现价便宜 150）；期货涨到 ${fmt(A+250)} 敲出结束；跌破 ${fmt(A-150)} 则每天按 ${fmt(A-150)} 买 20 吨。`}),
+  ()=>mk('"保险+期货"里，最终是谁在期货市场上对冲风险？','期货公司的风险管理子公司',['购买保险的企业或农户','保险公司直接在期货市场做空','交易所'],'链条：企业/农户向保险公司买价格保险 → 保险公司向风险管理子公司买场外看跌（再保险）→ 子公司在期货市场<b>复制</b>这张期权（动态卖期货）。企业只和保险公司打交道。',{ctx:'"保险+期货"项目：一家小型工业硅厂想给未来 3 个月的产量买"价格保险"。'}),
+  ()=>mk('封顶价合同签完后，期货一路涨了 600 元，到期结算时客户按什么价付款？',`封顶价 ${fmt(A+gap)} + 约定基差（含升水）`,[`期货价 ${fmt(A+600)} + 约定基差`,'按签约时的期货价','双方重新谈'],`价格超过封顶价，客户只付封顶价。你少收的那部分 = ${fmt(600-gap)} 元/吨，正好由你买入的 ${fmt(A+gap)} 看涨赔回来。客户安心，你赚升水，风险转给了期权市场。`,{ctx:`<span class="tag">${p.n}</span>点价销售合同含封顶价 ${fmt(A+gap)}，你已买入 ${fmt(A+gap)} 看涨对冲。`}),
+  ()=>mk('为什么含权贸易对公司比单纯点价销售更有竞争力？','客户不用开期权账户就拿到了保险，公司把期权成本和利润做进基差，多赚一份服务费',['因为期权一定赚钱','因为不用再对冲','因为客户不用付钱'],'下游钢厂、有机硅厂大多没有期权账户和团队（开户要求、知识测试、交易经历，加上内部审批）。贸易商替他们做期权，把复杂的东西包装成"封顶价、保底价"，这是期现公司能多赚的地方。',{ctx:'孟总问："我们点价销售做得好好的，为什么还要做含权贸易？"'})];
+ return pick(Q)()}
+const QTABLE=`<b>三种含权条款，一句话记住</b><div class="scroll"><table class="t" style="margin-top:8px"><tr><th>条款</th><th>你卖给客户</th><th>你去买回</th><th>怎么收钱</th></tr><tr><td>封顶价（买方怕涨）</td><td>看涨</td><td>看涨</td><td>销售基差加升水</td></tr><tr><td>保底价（卖方怕跌）</td><td>看跌</td><td>看跌</td><td>采购基差减贴水</td></tr><tr><td>区间价</td><td>看涨（同时客户卖你看跌）</td><td>看涨，并卖出看跌</td><td>基本零成本</td></tr></table></div>`;
+function accView(){const b=document.getElementById('accBox');const p=PRODS.SI,K=p.S0-150,KO=p.S0+250,q=10;
+ b.innerHTML=`<p style="margin:0">工业硅 ${fmt(p.S0)}，累购：每天按 <b>${fmt(K)}</b> 买 ${q} 吨；涨到 <b>${fmt(KO)}</b> 敲出；低于 ${fmt(K)} 每天买 ${q*2} 吨。期限 40 个交易日。</p><div class="fig sm" style="margin-top:10px"><svg id="accFig"></svg></div><div id="accRes" style="margin-top:10px"></div><div class="row"><button class="btn" id="accGo">跑一次</button></div>`;
+ const go=()=>{const path=simPath(p.S0,p.iv,40);let qty=0,cost=0,mv=0,ko=null;
+  for(let d=1;d<path.length;d++){const s=path[d];if(s>=KO){ko=d;break}const n=s>=K?q:2*q;qty+=n;cost+=n*K;mv+=n*s}
+  const pl=mv-cost;pathChart(b.querySelector('#accFig'),ko?path.slice(0,ko+1):path,[{v:K,c:'var(--brand)',t:'K '+fmt(K)},{v:KO,c:'var(--gold)',t:'敲出 '+fmt(KO)}]);
+  b.querySelector('#accRes').innerHTML=`${ko?`第 ${ko} 天<b>敲出</b>，`:'跑满 40 天，'}累计买入 <b>${fmt(qty)} 吨</b>（最多可能 ${fmt(40*q*2)} 吨），均价 ${fmt(K)}；按当天市价算值 ${wan(mv)} 万元，相对买入成本 <b class="${pl>=0?'up':'dn'}">${sg(pl)} 元</b>。`};
+ b.querySelector('#accGo').onclick=go;go()}
+
+/* ================= 第7关 毕业考 ================= */
+function genExam(i){return[genExp,genBro,genPr,genQuote][i%4]()}
+
+/* ================= 首页 / 路由 ================= */
+const LEVELS=[
+ {k:'exp',n:'敞口体检',d:'怕涨还是怕跌、做几手',need:'8 题对 7'},
+ {k:'lab',n:'保值工具箱',d:'亲手搭期货、买保护、领口、海鸥',need:'6 个任务'},
+ {k:'bro',n:'保值四兄弟',d:'看需求选工具、看图认工具',need:'12 题对 10'},
+ {k:'pr',n:'点价与基差',d:'点价、延期点价、基差和交叉套保',need:'8 题对 6'},
+ {k:'real',n:'业务实战',d:'六笔业务：敞口 → 工具 → 比例',need:'18 星拿 14'},
+ {k:'quote',n:'含权贸易报价台',d:'封顶、保底、区间、累购、保险+期货',need:'8 题对 6'},
+ {k:'exam',n:'毕业考',d:'四类题混合，不给提示',need:'16 题对 13'}];
+function hud(){const n=LEVELS.filter(l=>P[l.k+'Pass']).length;document.getElementById('hudStar').textContent=`通关 ${n} / 7`}
+function home(){const n=LEVELS.filter(l=>P[l.k+'Pass']).length;
+ document.getElementById('gradBar').innerHTML=`<b>${n===7?'已毕业：可以把这套方法拿到真实业务里用了':'毕业进度'}</b> · ${n} / 7 关<div class="bar"><i style="width:${n/7*100}%"></i></div>`;
+ document.getElementById('lvList').innerHTML=LEVELS.map((l,i)=>`<a class="lvc" href="#${l.k}"><span class="num">${i+1}</span><span><b>${l.n}</b><small>${l.d} · 过关：${l.need}</small></span><span class="st ${P[l.k+'Pass']?'ok':''}">${P[l.k+'Pass']?'已通过':'未通过'}</span></a>`).join('')+`<a class="lvc" href="#book"><span class="num">📖</span><span><b>保值图鉴</b><small>六种工具 + 场外与含权贸易结构，随时翻</small></span></a>`}
+const INIT={
+ home,
+ exp:()=>runQuiz(document.getElementById('expBox'),{key:'exp',n:8,pass:7,gen:genExp,passMsg:'敞口看清了，下一关去工具箱。'}),
+ lab:()=>{labCtrl()},
+ bro:()=>{document.getElementById('broTable').innerHTML=dtableH();runQuiz(document.getElementById('broBox'),{key:'bro',n:12,pass:10,gen:genBro})},
+ pr:()=>runQuiz(document.getElementById('prBox'),{key:'pr',n:8,pass:6,gen:genPr}),
+ real:realStart,
+ quote:()=>{document.getElementById('quoteTable').innerHTML=QTABLE;runQuiz(document.getElementById('quoteBox'),{key:'quote',n:8,pass:6,gen:genQuote});accView()},
+ exam:()=>runQuiz(document.getElementById('examBox'),{key:'exam',n:16,pass:13,gen:genExam,passMsg:'毕业了。下次做真实业务时，按"敞口 → 工具 → 剩下的风险"三步过一遍。'}),
+ book:bookView};
+function route(){const h=(location.hash||'#home').slice(1),k=INIT[h]?h:'home';
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));
+ INIT[k]();hud();window.scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

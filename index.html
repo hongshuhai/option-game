@@ -1,8 +1,1353 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>交易训练游戏</title>
-<style>body{margin:0;font:17px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f5f8;color:#17181d}main{max-width:560px;margin:0 auto;padding:32px 18px}
-h1{font-size:28px;margin:0 0 6px}p{color:#62656f;margin:0 0 22px}a{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;text-decoration:none;color:inherit;border:1px solid #e3e5ea}
-img{width:56px;height:56px;border-radius:14px}b{display:block;font-size:18px}small{color:#62656f}</style></head><body><main>
-<h1>交易训练游戏</h1><p>点进游戏后，用浏览器的“添加到主屏幕”，两个游戏会各有一个图标，断网也能玩。</p>
-<a href="options/"><img src="options/icon-192.png" alt=""><span><b>期权大冒险 · 交易篇</b><small>用方向、幅度、波动率选策略（工业硅期权）</small></span></a>
-<a href="hedge/"><img src="hedge/icon-192.png" alt=""><span><b>保值大冒险 · 期现篇</b><small>看敞口、选工具、管基差（硅铁 / 工业硅）</small></span></a>
-</main></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>期权大冒险 · 交易篇——用方向、幅度、波动率选策略（工业硅期权）</title>
+<meta name="claude:search" content="期权大冒险·交易篇：一个让零基础玩家学到能上实盘的期权闯关游戏，共十关：概念、读盈亏图、积木工坊（含价差、跨式、比率三组四兄弟专项练习和场景速选）、识策略、看盘识场景、两步策略实战，以及工业硅期权的合约规则、开仓计算、带T型报价和保证金强平的实盘模拟、闭卷毕业考试，另有策略图鉴、场景到策略决策表和实验室。红涨绿跌的交易台风格，类似期权模拟交易、策略闯关游戏。">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c8102e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="期权交易篇">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* VOICE  轻快、鼓励、像一台街机版的交易台，但数字都是真算出来的
+   IDEA   一张"方向 × 波动率"的策略地图就是游戏棋盘，每关都回到这张图
+   PICTURE 首屏就是棋盘本身 + 关卡入口；实战关是行情图 + 波动率表 + 棋盘
+   COLOUR 白底 / 深夜底；交易所红为主色（涨），绿为跌，金色只给资金、星星和 HV
+   TYPE   站酷快乐体做标题，思源黑体做正文；LAYOUT 顶部红色横幅，内容居中最宽 1100 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121318);--ink:light-dark(#17181d,#eeeef2);--mute:light-dark(#62656f,#a0a3ad);--line:light-dark(#e6e2da,#2b2d35);--card:light-dark(#f6f3ee,#1b1d24);--up:light-dark(#d01f36,#ff5d6c);--upbg:light-dark(#fde8ea,#3a1820);--dn:light-dark(#0f8a58,#3fd18f);--dnbg:light-dark(#e3f5ec,#123024);--fl:light-dark(#6a54c9,#a594ff);--flbg:light-dark(#efecfb,#221d3a);--gold:light-dark(#d99a00,#ffc531);--brand:light-dark(#c8102e,#7e0f20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+.btn{min-height:44px;padding:10px 20px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--brand);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px}
+.logo{font-size:26px;margin-right:auto;text-decoration:none;color:#fff}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.16);border-radius:99px;padding:4px 12px;font-weight:700;white-space:nowrap;font-size:15px}
+.nav{display:flex;gap:4px;flex-wrap:wrap;width:100%}
+.nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px;font-size:15px;min-height:40px;display:flex;align-items:center;white-space:nowrap}
+.nav a.on{background:#fff;color:var(--brand);font-weight:700}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo disp" href="#home">期权大冒险</a>
+  <div class="hud"><span class="pill" id="hudCoin">资金 100,000 元</span><span class="pill" id="hudStar">星星 0</span></div>
+  <nav class="nav" id="nav">
+    <a href="#home">地图</a><a href="#learn">1 概念</a><a href="#read">2 读图</a><a href="#build">3 积木</a><a href="#quiz">4 识图</a><a href="#scene">5 场景</a><a href="#challenge">6 策略</a><a href="#rules">7 规则</a><a href="#calc">8 计算</a><a href="#sim">9 模拟</a><a href="#exam">10 毕业</a><a href="#book">图鉴</a><a href="#lab">实验室</a>
+  </nav>
+</div></header>
+
+<style>
+.view{display:none;padding-block:clamp(20px,3vw,40px) 60px}.view.on{display:block}
+.lead{color:var(--mute);max-width:64ch;margin:8px 0 18px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+h2{font-size:clamp(28px,4vw,40px)}
+.map{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr));gap:6px;font-size:15px}
+.map .hd{text-align:center;font-weight:700;padding:6px 0;color:var(--mute)}
+.map .rh{text-align:center;font-weight:700;color:var(--mute);display:flex;align-items:center;justify-content:center;background:var(--card);border-radius:10px;font-size:14px;line-height:1.3;padding:4px}
+.cell{min-height:52px;border-radius:10px;border:2px solid transparent;padding:8px 6px;text-align:center;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.25}
+.cell small.f{font-size:13px;font-weight:400;opacity:.85;line-height:1.3}.cell small.f b.ft{font-weight:700;opacity:1}.dt .ft{font-size:12px;color:var(--mute)}
+.sc .f{color:var(--mute)}.rh{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-size:18px;color:var(--brand);margin:8px 0 4px}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}.keys>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.keys p{margin:6px 0 0;font-size:15px}
+@media(max-width:860px){.keys{grid-template-columns:1fr}}
+.c0{background:var(--upbg);color:var(--up)}.c1{background:var(--flbg);color:var(--fl)}.c2{background:var(--dnbg);color:var(--dn)}
+.cell.wait{background:var(--card);color:var(--mute);border:2px dashed var(--line)}
+button.cell:hover:not(:disabled){border-color:currentColor}
+button.cell.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--gold)}
+button.cell:disabled{cursor:default}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.lv{display:grid;gap:10px}
+.lvc{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;min-height:68px;text-decoration:none;color:inherit}
+.lvc:hover{border-color:var(--brand)}
+.lvc b{display:block;font-size:17px}.lvc small{color:var(--mute);font-size:14px}
+.num{font-family:"ZCOOL KuaiLe";font-size:30px;color:var(--brand);width:36px;flex:none;text-align:center}
+.st{font-weight:700;margin-left:auto;white-space:nowrap;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--mute)}.st.ok{background:var(--upbg);color:var(--up)}
+.lvc.lock{opacity:.55}
+.grad{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px}.grad .bar{height:10px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.grad .bar i{display:block;height:100%;background:var(--brand);transition:width .6s}
+@media(max-width:760px){.cell small.f{font-size:12px}.hero{grid-template-columns:1fr}.map{grid-template-columns:34px repeat(3,minmax(0,1fr));font-size:13px;gap:4px}.map .rh{font-size:12px}.cell{min-height:46px;padding:6px 3px}}
+</style>
+<main>
+<section class="view wrap" id="v-home">
+  <h2>从零基础到能上实盘</h2>
+  <p class="lead">核心只有一句话：<b>先判断场景，再选策略</b>。前 6 关围绕它展开：认识期权、看懂盈亏图、用积木搭策略、看图识策略、<b>看盘识场景</b>、两步连起来实战；后 4 关换到真实的工业硅期权规则、开仓计算、实盘模拟和毕业考试。下面这张 16 格地图是策略的位置，图鉴里还有一张"场景 → 策略"的决策表。</p>
+  <div class="hero">
+    <div><div class="map" id="homeMap"></div><div id="homeTip" class="lead" style="min-height:3.2em;margin-top:12px;color:var(--ink)">点地图上的一格试试。</div>
+    <p class="note">两个比率价差按它们<b>最赚钱的方向</b>摆放：看涨比率价差在"上涨"列，看跌比率价差在"下跌"列，和常见的教学表格正好对调。</p></div>
+    <div><div class="grad" id="gradBar"></div><div class="lv" id="lvList"></div></div>
+  </div>
+</section>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px);max-width:780px}
+.prog{display:flex;gap:6px;margin-bottom:16px}.prog i{flex:1;height:6px;border-radius:9px;background:var(--line)}.prog i.ok{background:var(--brand)}
+.card h3{font-size:28px;margin-bottom:10px}
+.ana{border-left:4px solid var(--gold);padding:8px 14px;background:var(--bg);border-radius:0 10px 10px 0;margin:14px 0}
+.q{font-weight:700;margin:18px 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--up);background:var(--upbg)}.opt.wrong{border-color:var(--dn);background:var(--dnbg)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg);display:none}.fb.on{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.done{text-align:center;padding:30px 10px}.done .big{font-size:52px;color:var(--gold)}
+.fig{position:relative;min-height:300px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;background:var(--ink)}
+.legend i.d{background:none;border-top:3px dashed var(--gold);height:0}
+.sl{display:grid;gap:4px;margin-top:12px}.sl label{display:flex;justify-content:space-between;font-weight:500;gap:10px}
+input[type=range]{width:100%;height:32px;accent-color:var(--brand)}
+.readout{font-size:20px;font-weight:700;margin-top:6px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+</style>
+<section class="view wrap" id="v-learn">
+  <h2>第1关 · 期权是什么</h2>
+  <p class="lead">每张卡先讲一个生活里的比方，再答一道小题。答对得 1 颗星。</p>
+  <div class="card" id="learnBox"></div>
+</section>
+
+<section class="view wrap" id="v-read">
+  <h2>第2关 · 读懂盈亏图</h2>
+  <p class="lead">盈亏图只有两根轴：<b>横轴是到期时的价格</b>，<b>纵轴是你一手赚或亏多少元</b>。红色区域赚钱，绿色区域亏钱。拖动滑块，看圆点怎么走。</p>
+  <div class="card" id="readBox" style="max-width:860px"></div>
+</section>
+
+<style>
+.qz{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;max-width:1000px}
+.tier{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;margin-bottom:8px;font-weight:700}
+.t1{background:var(--dnbg);color:var(--dn)}.t2{background:var(--flbg);color:var(--fl)}.t3{background:var(--upbg);color:var(--up)}
+@media(max-width:760px){.qz{grid-template-columns:1fr}.fig{min-height:240px}}
+</style>
+<style>
+.blocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.blk{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:14px;padding:6px 2px}
+.blk svg{width:46px;height:24px}.blk:nth-child(1),.blk:nth-child(4){color:var(--up)}.blk:nth-child(2),.blk:nth-child(3){color:var(--dn)}
+.blk.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--gold)}
+.kchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.kc{min-height:44px;min-width:56px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700}.kc:disabled{opacity:.4}
+.kc:hover:not(:disabled){border-color:var(--ink)}
+</style>
+<section class="view wrap" id="v-build">
+  <h2>第3关 · 积木工坊</h2>
+  <p class="lead">这一关不考试。先记住下面三把钥匙，然后按场景亲手搭策略：选一块积木，点一个行权价，组合会立刻画成盈亏图，<b>虚线是每块积木，实线是合起来的结果</b>。搭对了就过，提示随便看。</p>
+  <div class="keys"><div><b>钥匙 1 · 四块积木</b><p>所有策略都由四块积木拼成：<span class="up">买看涨</span>、<span class="dn">买看跌</span>、<span class="dn">卖看涨</span>、<span class="up">卖看跌</span>。会看这四张盈亏图，组合就是把图叠起来。</p></div>
+ <div><b>钥匙 2 · 名字 = 方向 + 用什么搭 + 结构</b><p><b>牛市/熊市</b>是方向；<b>看涨/看跌</b>是用哪种期权搭；最后是结构：<b>价差</b>（同类一买一卖）、<b>跨式</b>（一涨一跌同价）、<b>宽跨</b>（一涨一跌拉开）、<b>比率</b>（买 1 卖 2）、<b>反向</b>（卖 1 买 2）。</p></div>
+ <div><b>钥匙 3 · 牛买低、熊买高；买贵付钱，卖贵收钱</b><p>牛市价差永远<b>买低行权价、卖高行权价</b>，熊市价差相反。买的那张更贵就是付钱（适合 IV 低），卖的那张更贵就是先收钱（适合 IV 高）。这就是地图里同一列有两种价差的原因。</p></div></div>
+  <div class="sp" id="bTabs" style="margin:0 0 14px"><button class="spb on" data-m="mis">场景任务（10 个）</button><button class="spb" data-m="bro">价差四兄弟</button><button class="spb" data-m="strad">跨式四兄弟</button><button class="spb" data-m="ratio">比率四兄弟</button><button class="spb" data-m="mix">场景速选（12 选 1）</button></div>
+  <div id="buildBox"></div>
+</section>
+
+<section class="view wrap" id="v-book">
+  <h2>策略图鉴</h2>
+  <p class="lead">16 个策略的组合方式、口诀、赚什么钱、怕什么，以及在工业硅上的应用场景。<b>点地图上任意一格</b>查看。盈亏图里的虚线是每一条腿，实线是合起来的结果。</p>
+  <div class="keys"><div><b>钥匙 1 · 四块积木</b><p>所有策略都由四块积木拼成：<span class="up">买看涨</span>、<span class="dn">买看跌</span>、<span class="dn">卖看涨</span>、<span class="up">卖看跌</span>。会看这四张盈亏图，组合就是把图叠起来。</p></div>
+ <div><b>钥匙 2 · 名字 = 方向 + 用什么搭 + 结构</b><p><b>牛市/熊市</b>是方向；<b>看涨/看跌</b>是用哪种期权搭；最后是结构：<b>价差</b>（同类一买一卖）、<b>跨式</b>（一涨一跌同价）、<b>宽跨</b>（一涨一跌拉开）、<b>比率</b>（买 1 卖 2）、<b>反向</b>（卖 1 买 2）。</p></div>
+ <div><b>钥匙 3 · 牛买低、熊买高；买贵付钱，卖贵收钱</b><p>牛市价差永远<b>买低行权价、卖高行权价</b>，熊市价差相反。买的那张更贵就是付钱（适合 IV 低），卖的那张更贵就是先收钱（适合 IV 高）。这就是地图里同一列有两种价差的原因。</p></div></div>
+  <div class="card" style="max-width:none;margin-bottom:16px"><h3 style="font-size:24px">场景 → 策略决策表</h3><p style="margin:6px 0 10px">先用"三看"判断出方向、幅度、期权贵贱，再在这张表里找到对应的格子。表里的每个策略，都能在下面的地图和图鉴里查到构造和用法。</p><div id="bkTable"></div></div>
+  <div class="card" style="max-width:none;margin-bottom:16px"><h3 style="font-size:24px">三套框架怎么对上</h3><p style="margin:6px 0 10px">地图、决策表、四个家族说的是同一件事，只是切入的角度不同：<b>家族是"结构"，决策表是"场景"，地图是"位置"</b>。地图每格里的小标签就是它所属的家族。</p><div class="scroll"><table class="dt"><thead><tr><th>家族</th><th>什么时候想到它</th><th>在地图上的位置</th><th>在决策表里的格子</th></tr></thead><tbody>
+<tr><th>单腿</th><td class="note">方向明确、要么大动要么不动</td><td class="note">第 1 行（买，波动率扩大）、第 5 行（卖，波动率缩小）</td><td class="note">大幅 · 便宜（买）；小幅 · 偏贵（卖）</td></tr>
+<tr><th>价差四兄弟</th><td class="note">方向明确、幅度温和，或想给单腿打折、加保险</td><td class="note">中间两行（波动率不确定）的左右两列</td><td class="note">温和 · 便宜（付钱）；温和 · 偏贵（收钱）；大幅 · 偏贵（付钱）</td></tr>
+<tr><th>跨式四兄弟</th><td class="note">方向不明，只看会不会大动</td><td class="note">中间一列：上两行是买，下两行是卖</td><td class="note">大幅（买）；小幅 · 偏贵（卖）</td></tr>
+<tr><th>比率四兄弟</th><td class="note">结果会两极，或者有明确目标位</td><td class="note">第 2 行左右（反向套利）、第 6 行左右（比率价差）</td><td class="note">大幅 · 便宜（反向）；到目标 · 偏贵（比率）</td></tr>
+</tbody></table></div></div>
+  <div class="lab bk"><div class="panel"><div class="map" id="bookMap"></div><p class="note">规律：最上面两行都是<b>付钱</b>的买方，最下面两行基本都是<b>收钱</b>的卖方；中间的价差，用哪种期权搭决定了是付钱还是收钱。</p></div><div class="panel" id="bkCard"></div></div>
+</section>
+
+<section class="view wrap" id="v-quiz">
+  <h2>第4关 · 看图识策略</h2>
+  <p class="lead">8 题，<b>3 道简单、3 道中等、2 道困难</b>。标的是工业硅期货，现价 8,600 元/吨，1 手 = 5 吨。横轴是到期价格，纵轴是一手的盈亏（元）。</p>
+  <div id="quizBox"></div>
+</section>
+
+<style>
+.ch{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.news{font-size:17px;font-weight:500}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--brand);color:#fff;margin-bottom:8px}
+.ivs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.ivs div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.ivs b{display:block;font-size:20px;color:var(--ink);white-space:nowrap}
+.ivbar{position:relative;height:14px;border-radius:9px;background:var(--bg);border:1px solid var(--line);margin-top:14px}
+.ivbar i{position:absolute;top:-6px;width:6px;height:24px;border-radius:3px;transform:translateX(-3px);transition:left .8s}
+.ivlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px;gap:8px;flex-wrap:wrap}
+.key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.pick{margin-top:14px;min-height:150px}
+.help{margin-top:12px;font-size:14px}.help summary{cursor:pointer;min-height:36px;font-weight:700;color:var(--brand)}.help p{margin:6px 0 0}
+.res{font-size:clamp(34px,6vw,50px);font-family:"ZCOOL KuaiLe";line-height:1}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.two>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.two small{color:var(--mute);display:block}
+.stars{color:var(--gold);font-size:22px;letter-spacing:2px}.stars span{color:var(--line)}
+.rkt{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.rkt th,.rkt td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.rkt th:first-child,.rkt td:first-child{text-align:left;white-space:normal}
+.scroll{overflow-x:auto}.rkt th{color:var(--mute);font-weight:500}.rkt tr.me td{font-weight:700;background:var(--bg)}
+@media(max-width:860px){.ch{grid-template-columns:1fr}}
+@media(max-width:600px){.two{grid-template-columns:1fr}.rkt th,.rkt td{padding:5px 4px}.rkt td:first-child{min-width:6.5em}.ivs b{font-size:17px}.rkt{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-weight:400}}
+</style>
+<section class="view wrap" id="v-scene">
+  <h2>第5关 · 看盘识场景</h2>
+  <p class="lead">选对策略的前提，是先看对场景。这一关只练判断：<b>方向</b>（偏多、没有明确方向、偏空）、<b>幅度</b>（大幅、温和、小幅或到目标就停）、<b>期权贵贱</b>（便宜、偏贵）。盘面一半来自经典场景，一半随机生成，背不下来。</p>
+  <div id="sceneBox"></div>
+</section>
+
+<section class="view wrap" id="v-challenge">
+  <h2>第6关 · 策略实战</h2>
+  <p class="lead">账户 10 万元，标的是工业硅期货（现价约 8,600 元/吨）。每轮读新闻、看价格走势，再比较<b>期权的隐含波动率（IV）</b>和<b>标的近期的实际波动率（HV）</b>，判断期权贵不贵，然后从地图里选一个策略（每条腿 1 手 = 5 吨）。快进 20 天结算。</p>
+  <div id="chBox"></div>
+  <p class="note">行情和新闻都是虚构的示例。简化模型：Black-Scholes 定价，利率按 0，波动率没有偏斜，不含手续费、买卖价差和保证金。</p>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px}
+.gk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.gk div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.gk b{display:block;font-size:18px;white-space:nowrap}
+.legs{font-size:14px;color:var(--mute);margin-top:6px}
+.lab.bk{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media(max-width:860px){.lab,.lab.bk{grid-template-columns:1fr}}
+</style>
+<section class="view wrap" id="v-lab">
+  <h2>实验室</h2>
+  <p class="lead">选一个策略，拖动下面的滑块。<b>实线</b>是到期时的盈亏，<b>金色虚线</b>是"现在平仓"的盈亏。两条线之间的差距，就是时间价值和波动率在起作用。</p>
+  <div class="lab">
+    <div class="panel"><div class="map" id="labMap"></div></div>
+    <div class="panel">
+      <p id="labCtx" class="note" style="margin:0 0 8px"></p><h3 id="labName" style="font-size:26px"></h3>
+      <div class="legs" id="labLegs"></div>
+      <div class="fig" style="margin-top:10px"><svg id="labFig"></svg></div>
+      <div class="legend"><span><i></i>到期盈亏</span><span><i class="d"></i>现在平仓的盈亏</span></div>
+      <div class="sl"><label>标的价格 <span id="lS"></span></label><input type="range" id="rS" min="7200" max="10000" step="10" value="8600"></div>
+      <div class="sl"><label>隐含波动率 <span id="lV"></span></label><input type="range" id="rV" min="10" max="60" step="1" value="25"></div>
+      <div class="sl"><label>距离到期 <span id="lT"></span></label><input type="range" id="rT" min="0" max="30" step="1" value="30"></div>
+      <div class="gk" id="labGk"></div>
+      <div class="row"><button class="btn ghost" id="labReset">重置到开仓时</button></div>
+      <p class="note">开仓条件：工业硅期货 8,600 元/吨，隐含波动率 25%，30 天到期，1 手 = 5 吨。简化模型：利率按 0，不含手续费。</p>
+    </div>
+  </div>
+</section>
+
+<section class="view wrap" id="v-rules">
+  <h2>第7关 · 工业硅期权的合约与规则</h2>
+  <p class="lead">从这一关开始，标的换成真实的<b>工业硅期货</b>（广州期货交易所）。这些规则不懂，下单时就会踩坑。10 题，答对 8 题通过。</p>
+  <div class="card" id="rulesBox"></div>
+  <p class="note">规则按交易所公开的合约规则整理。保证金比例、手续费、到期日等会调整，实盘前请以交易所最新公告和你的期货公司为准。</p>
+</section>
+
+<style>
+.calc input[type=number]{min-height:48px;font-size:18px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:12em;max-width:100%}
+.calc .given{background:var(--bg);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:15px}
+.work{font-family:inherit;white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:15px}
+</style>
+<section class="view wrap" id="v-calc">
+  <h2>第8关 · 开仓前计算</h2>
+  <p class="lead">实盘里每一笔交易，下单前都要先算清楚这几个数。题目数字每次随机，算错会给出完整算式。6 题，答对 5 题通过。</p>
+  <div class="card calc" id="calcBox"></div>
+</section>
+
+<style>
+.chain{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.chain th{font-weight:500;color:var(--mute);padding:4px 2px;font-size:13px}
+.chain td{padding:2px;text-align:center;border-bottom:1px solid var(--line)}
+.chain td.k{font-weight:700;background:var(--bg)}
+.chain tr.atm td.k{background:var(--gold);color:#17181d}
+.chain tr.itmc td.cc,.chain tr.itmp td.pp{background:light-dark(#fbf6e9,#24211a)}
+.qb{min-height:36px;width:100%;border:1px solid transparent;border-radius:8px;background:none;font:inherit;font-variant-numeric:tabular-nums}
+.qb:hover{border-color:var(--ink)}.qb.bid{color:var(--dn)}.qb.ask{color:var(--up)}
+.legrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.legrow b{min-width:8.5em}
+.sm{min-height:36px;min-width:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.kv div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--mute)}
+.kv b{display:block;font-size:17px;color:var(--ink);white-space:nowrap}.sc .kv b{white-space:normal}
+.bro4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}.bro4 .panel{padding:10px}@media(max-width:900px){.bro4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.sp>span{width:4.5em;font-weight:700;color:var(--mute)}.spb{min-height:40px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}.spb:hover:not(:disabled){border-color:var(--ink)}.spb.on{border-color:var(--brand);background:var(--upbg);color:var(--brand);font-weight:700}.spb:disabled{cursor:default}
+.dt{width:100%;border-collapse:collapse;font-size:14px}.dt th,.dt td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle;background:var(--bg)}.dt thead th{background:var(--card)}.dt tbody th{text-align:left;white-space:nowrap;background:var(--card)}.dt td.hl{background:var(--gold);color:#17181d;font-weight:700}.dt td.note{text-align:left;font-size:13px;min-width:14em}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}.steps>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ot{display:grid;gap:4px;margin:8px 0;font-size:15px}.ot label{display:flex;gap:8px;align-items:center;min-height:32px}
+.ch.sim{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.pn{min-width:40px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700}.pn.ans{background:var(--flbg);color:var(--fl)}.pn.cur{border:2px solid var(--ink)}
+.opt.chosen{border-color:var(--fl);background:var(--flbg)}
+.rv{border-left:4px solid var(--dn);padding:8px 12px;margin:8px 0;background:var(--bg);border-radius:0 10px 10px 0}.rv.bad{border-left-color:var(--up)}
+.chk{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:14px}
+.chk li::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--line);vertical-align:middle}
+.chk li.y::before{background:var(--dn)}.chk li.n::before{background:var(--up)}
+.plan{display:grid;gap:8px;margin-top:12px}.plan label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px}
+.plan input{min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:8em}
+.days{display:flex;gap:4px;margin:8px 0}.days i{flex:1;height:8px;border-radius:9px;background:var(--line)}.days i.ok{background:var(--gold)}
+.alert{border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:500}
+.alert.bad{background:var(--upbg);color:var(--up)}.alert.good{background:var(--dnbg);color:var(--dn)}
+.ptab{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}.ptab th,.ptab td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.ptab th:first-child,.ptab td:first-child{text-align:left}.ptab th{color:var(--mute);font-weight:500}
+@media(max-width:600px){.chain{font-size:13px}.chain th{font-size:12px}.kv b{font-size:15px}}
+</style>
+<section class="view wrap" id="v-sim">
+  <h2>第9关 · 实盘模拟</h2>
+  <p class="lead">10 万元账户，3 轮工业硅期权交易，尽量还原真实盘面：在 T 型报价上下单，选<b>对价成交</b>还是<b>挂中间价</b>（可能成交不了）；<b>逐日推进</b>，会遇到跳空和涨跌停；持仓中可以<b>平 1 手、全平某条腿、加腿调整</b>；卖方要交保证金，风险度超过 100% 会被强平；到期日的实值期权会自动行权。</p>
+  <div id="simBox"></div>
+  <p class="note">行情为虚构示例，价格水平参照 2026 年 11 月工业硅期货（约 8,600 元/吨）。工业硅期货涨跌停按 4% 计算；期货保证金率按交易所最低标准 10% 计算（节假日前交易所可能临时上调，期货公司通常还会在此基础上加收），手续费按每手 2 元假设，价差组合按没有保证金优惠的保守算法计算。实际以期货公司为准。</p>
+</section>
+
+<style>
+.cert{border:3px double var(--gold);border-radius:18px;padding:clamp(20px,4vw,40px);text-align:center;background:var(--card);max-width:820px}
+.cert h3{font-size:clamp(30px,5vw,44px);color:var(--brand)}
+.todo{text-align:left;margin:18px auto 0;max-width:640px}.todo h4{margin:16px 0 6px;font-size:17px}.todo ol,.todo ul{margin:0;padding-left:1.3em}.todo li{margin:4px 0}
+</style>
+<section class="view wrap" id="v-exam">
+  <h2>第10关 · 毕业考试</h2>
+  <p class="lead">20 道题，<b>闭卷</b>：答题时不显示对错，交卷后统一公布。答对 16 题（80 分）通过，和期货业协会期权知识测试的及格线一样。不及格要等 10 分钟才能重考，并换一套题。</p>
+  <div id="examBox"></div>
+</section>
+</main>
+
+<script>
+{
+/* ---------- 定价引擎 ---------- */
+const N=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+const bs=(c,S,K,T,v)=>{if(T<=1e-6)return Math.max(c==='C'?S-K:K-S,0);const s=v*Math.sqrt(T),d1=(Math.log(S/K)+v*v*T/2)/s,d2=d1-s;return c==='C'?S*N(d1)-K*N(d2):K*N(-d2)-S*N(-d1)};
+const val=(L,S,T,v)=>L.reduce((a,[c,K,q])=>a+q*bs(c,S,K,T,v),0);
+const S0=8600,M=5,T0=30/365,T1=10/365,IV0=.25,XL=7200,XH=10000;
+const fmt=n=>{const r=Math.round(n);return(r>0?'+':r<0?'−':'')+Math.abs(r).toLocaleString('zh-CN')};
+const cls=n=>Math.round(n)>0?'up':Math.round(n)<0?'dn':'';
+const pct=v=>Math.round(v*100)+'%';
+function risk(L,iv0){const c=val(L,S0,T0,iv0),f=s=>(val(L,s,0,.2)-c)*M;let m=0;for(let s=S0*.8;s<=S0*1.2;s+=10)m=Math.min(m,f(s));
+ const open=L.length&&(f(S0*.8)<f(S0*.8+50)-1||f(S0*1.2)<f(S0*1.2-50)-1);return{ml:-m,open}}
+const mlTxt=(r,short)=>(r.open?'≥':'')+Math.round(r.ml).toLocaleString('zh-CN')+(r.open&&!short?'（无上限）':'');
+
+/* ---------- 16 个策略 ---------- */
+const ST=[
+{id:'lc',n:'买入看涨期权',r:0,c:0,L:[['C',8600,1]],d:'付一笔权利金，买下"按 8,600 买入期货"的权利。大涨赚得多，最多亏掉权利金。',g:'看大涨，期权不贵'},
+ {id:'ls',n:'买入跨式期权',r:0,c:1,L:[['C',8600,1],['P',8600,1]],d:'同时买入 8,600 看涨和 8,600 看跌。大涨大跌都赚，价格不动就亏。',g:'要变盘但不知方向'},
+ {id:'lp',n:'买入看跌期权',r:0,c:2,L:[['P',8600,1]],d:'付权利金买下"按 8,600 卖出期货"的权利，像给库存买保险。大跌赚得多，最多亏权利金。',g:'看大跌，或想买保险'},
+ {id:'cbs',n:'看涨期权反向套利',r:1,c:0,L:[['C',8600,-1],['C',9000,2]],d:'卖 1 张 8,600 看涨、买 2 张 9,000 看涨（1 卖 2 买，也叫比率反向价差）。暴涨大赚，下跌还能小赚，小涨到 9,000 附近亏最多。',g:'可能暴涨，也怕落空'},
+ {id:'lg',n:'买入宽跨式期权',r:1,c:1,L:[['C',9000,1],['P',8200,1]],d:'买 9,000 看涨 + 8,200 看跌，比跨式便宜，但需要更大的波动才能赚钱。',g:'预计会有很大的波动'},
+ {id:'pbs',n:'看跌期权反向套利',r:1,c:2,L:[['P',8600,-1],['P',8200,2]],d:'卖 1 张 8,600 看跌、买 2 张 8,200 看跌（1 卖 2 买）。暴跌大赚，上涨还能小赚，小跌到 8,200 附近亏最多。',g:'可能暴跌，也怕落空'},
+ {id:'bcs',n:'牛市看涨期权价差',r:2,c:0,L:[['C',8600,1],['C',9000,-1]],d:'买 8,600 看涨、卖 9,000 看涨。花更少的钱看涨，最多赚到 9,000 为止。开仓先付钱（借方价差）。',g:'温和看涨，期权不贵'},
+ {id:'wait',n:'观望',r:2,c:1,L:[],d:'方向和波动率都看不清的时候，不做就是最好的策略。',g:'看不清'},
+ {id:'bec',n:'熊市看涨期权价差',r:2,c:2,L:[['C',8600,-1],['C',9000,1]],d:'卖 8,600 看涨、买 9,000 看涨。开仓先收钱（贷方价差），只要不涨就能留下这笔钱，风险有上限。',g:'温和看跌，期权偏贵'},
+ {id:'bps',n:'牛市看跌期权价差',r:3,c:0,L:[['P',8600,-1],['P',8200,1]],d:'卖 8,600 看跌、买 8,200 看跌。开仓先收钱（贷方价差），只要不跌就能留下这笔钱，风险有上限。',g:'温和看涨，期权偏贵'},
+ {id:'wait2',n:'',r:3,c:1,L:[],d:'',g:''},
+ {id:'bep',n:'熊市看跌期权价差',r:3,c:2,L:[['P',8600,1],['P',8200,-1]],d:'买 8,600 看跌、卖 8,200 看跌。花更少的钱看跌，最多赚到 8,200 为止。开仓先付钱（借方价差）。',g:'温和看跌，期权不贵'},
+ {id:'sp',n:'卖出看跌期权',r:4,c:0,L:[['P',8200,-1]],d:'卖出 8,200 看跌，先收权利金。只要不跌破 8,200 就赚；大跌时要按 8,200 接期货多头，亏损很大。',g:'不看跌，愿意低价接货'},
+ {id:'ss',n:'卖出跨式期权',r:4,c:1,L:[['C',8600,-1],['P',8600,-1]],d:'同时卖 8,600 看涨和 8,600 看跌，收两份权利金。价格不动最赚，大涨大跌都亏很多。',g:'横盘，期权很贵'},
+ {id:'sc',n:'卖出看涨期权',r:4,c:2,L:[['C',9000,-1]],d:'卖出 9,000 看涨，先收权利金。只要涨不过 9,000 就赚；暴涨时亏损没有上限。',g:'涨不上去，有阻力'},
+ {id:'crs',n:'看涨期权比率价差',r:5,c:0,L:[['C',8600,1],['C',9000,-2]],d:'买 1 张 8,600 看涨、卖 2 张 9,000 看涨（1 买 2 卖）。小涨到 9,000 附近最赚；暴涨时多卖的那张亏损没有上限。',g:'小涨到目标位，期权偏贵'},
+ {id:'sg',n:'卖出宽跨式期权',r:5,c:1,L:[['C',9000,-1],['P',8200,-1]],d:'卖 9,000 看涨 + 8,200 看跌。安全区更宽，收的钱更少，暴涨暴跌仍然危险。',g:'区间震荡，期权偏贵'},
+ {id:'prs',n:'看跌期权比率价差',r:5,c:2,L:[['P',8600,1],['P',8200,-2]],d:'买 1 张 8,600 看跌、卖 2 张 8,200 看跌（1 买 2 卖）。小跌到 8,200 附近最赚；暴跌时多卖的那张亏损很大。',g:'小跌到目标位，期权偏贵'}
+];
+const BY=Object.fromEntries(ST.map(s=>[s.id,s]));
+const FAMOF=id=>['bcs','bps','bec','bep'].includes(id)?'bro':['ls','lg','ss','sg'].includes(id)?'strad':['crs','prs','cbs','pbs'].includes(id)?'ratio':id==='wait'?'':'mis';
+const FAMTAG={bro:'价差',strad:'跨式',ratio:'比率',mis:'单腿'},FAMNAME={bro:'价差四兄弟',strad:'跨式四兄弟',ratio:'比率四兄弟',mis:'场景任务'};
+const REAL=ST.filter(s=>s.L.length);
+const legTxt=L=>L.length?L.map(([c,K,q])=>`${q>0?'买':'卖'}${Math.abs(q)>1?Math.abs(q)+'张':''} ${K}${c==='C'?'看涨':'看跌'}`).join(' ＋ '):'不下单';
+
+/* ---------- 进度（只存在本机浏览器） ---------- */
+let P={coin:100000,unit:'yuan',scene:0,learn:0,read:0,build:0,buildDone:[],quiz:0,ch:0,chPass:false,rules:0,calc:0,sim:0,simPass:false,exam:0,name:''};
+try{Object.assign(P,JSON.parse(localStorage.getItem('optgame')||'{}'))}catch(e){}
+if(P.unit!=='yuan'){P.coin=100000;P.unit='yuan'}
+const save=()=>{try{localStorage.setItem('optgame',JSON.stringify(P))}catch(e){}hud()};
+const LEVELS=[
+ {h:'learn',n:'期权是什么',d:'8 张概念卡：权利、权利金、波动率、时间、期望值',sc:()=>P.learn,max:8,need:6},
+ {h:'read',n:'读懂盈亏图',d:'拖动价格，看四种基础期权怎么赚、怎么亏',sc:()=>P.read,max:5,need:4},
+ {h:'build',n:'积木工坊',d:'用四块积木亲手搭组合策略；附价差、跨式、比率三组专项练习和场景速选',sc:()=>P.build,max:10,need:10},
+ {h:'quiz',n:'看图识策略',d:'从简单到困难，8 张盈亏图猜策略',sc:()=>P.quiz,max:8,need:6},
+ {h:'scene',n:'看盘识场景',d:'只练判断：方向、幅度、期权贵贱，外加反向题和找错题',sc:()=>P.scene||0,max:17,need:13},
+ {h:'challenge',n:'策略实战',d:'8 轮行情：先判断场景，再选策略，两步分开复盘',sc:()=>P.ch,max:24,need:16,pass:()=>P.chPass,cond:'打完 8 轮不爆仓，场景判断 ≥ 18，决策星 ≥ 16'},
+ {h:'rules',n:'合约与规则',d:'工业硅期权：单位、代码、到期、行权、保证金、开户',sc:()=>P.rules,max:10,need:8},
+ {h:'calc',n:'开仓前计算',d:'权利金、盈亏平衡、卖方保证金、仓位、行权后保证金',sc:()=>P.calc,max:6,need:5},
+ {h:'sim',n:'实盘模拟',d:'逐日盯市：挂单可能不成交、跳空和涨跌停、加减仓调整、止损纪律、到期周处理',sc:()=>P.sim,max:15,need:12,pass:()=>P.simPass,cond:'3 轮不被强平，纪律分 ≥ 12'},
+ {h:'exam',n:'毕业考试',d:'20 道综合题，80 分及格。前 9 关全部通过后解锁',sc:()=>P.exam,max:20,need:16}
+];
+const passed=L=>L.pass?L.pass():L.sc()>=L.need;
+const preDone=()=>LEVELS.slice(0,9).every(passed);
+const graduated=()=>LEVELS.every(passed);
+function hud(){const tot=LEVELS.reduce((a,L)=>a+L.max,0),got=LEVELS.reduce((a,L)=>a+Math.min(L.max,L.sc()),0);
+ document.getElementById('hudCoin').textContent='资金 '+Math.round(P.coin).toLocaleString('zh-CN')+' 元';document.getElementById('hudStar').textContent='星星 '+got+' / '+tot;
+ const n=LEVELS.filter(passed).length;
+ document.getElementById('gradBar').innerHTML=graduated()?`<b>已毕业！</b> <a href="#exam" style="color:var(--brand)">查看毕业证和上实盘清单</a><div class="bar"><i style="width:100%"></i></div>`:`<b>毕业进度：已通过 ${n} / 10 关</b><div class="bar"><i style="width:${n/10*100}%"></i></div>`;
+ document.getElementById('lvList').innerHTML=LEVELS.map((L,i)=>{const ok=passed(L),lock=L.h==='exam'&&!preDone();return `<a class="lvc${lock?' lock':''}" href="#${L.h}"><span class="num">${i+1}</span><span><b>${L.n}</b><small>${L.d}</small></span><span class="st${ok?' ok':''}">${ok?'已通过':lock?'未解锁':(L.sc()?L.sc()+'/':'')+'需 '+L.need}</span></a>`}).join('')+`<a class="lvc" href="#lab"><span class="num">∞</span><span><b>实验室</b><small>任选策略，拖动价格、波动率、时间看盈亏</small></span></a>`}
+
+/* ---------- 地图 ---------- */
+function drawMap(el,onPick,selId){
+ const rows=['波动率\n扩大','','波动率\n不确定','','波动率\n缩小',''];
+ let h='<span></span><div class="hd up">上涨</div><div class="hd" style="color:var(--fl)">横盘</div><div class="hd dn">下跌</div>';
+ for(let r=0;r<6;r++){
+  if(r%2===0)h+=`<div class="rh" style="grid-row:span 2">${rows[r].replace('\n','<br>')}</div>`;
+  for(let c=0;c<3;c++){const s=ST.find(x=>x.r===r&&x.c===c);if(s.id==='wait2')continue;
+   h+=`<button class="cell ${s.id==='wait'?'wait':'c'+c}${s.id===selId?' sel':''}" data-id="${s.id}"${s.id==='wait'?' style="grid-row:span 2"':''}><span>${s.n}</span>${INFO[s.id]&&s.id!=='wait'?`<small class="f"><b class="ft">${FAMTAG[FAMOF(s.id)]}</b> ${INFO[s.id].f}</small>`:''}</button>`}
+ }
+ el.innerHTML=h;
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{el.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');onPick(BY[b.dataset.id])});
+}
+
+/* ---------- 盈亏图 ---------- */
+function niceTicks(lo,hi){const r=hi-lo,st=[50,100,200,250,500,1000,2000,2500,5000,10000].find(s=>r/s<=5)||20000;const a=[];for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)a.push(v||0);return a}
+function payoff(svg,L,o={}){
+ const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const pl=W<420?50:60,pr=26,pt=14,pb=30,x0=XL,x1=XH;
+  const SP=o.spot||S0,cost=o.cost!==undefined?o.cost:val(L,SP,T0,o.iv0||IV0);
+  const xs=[];for(let s=x0;s<=x1;s+=20)xs.push(s);
+  const ex=xs.map(s=>(val(L,s,0,.25)-cost)*M);
+  const nw=o.now?xs.map(s=>(val(L,s,o.T,o.iv)-cost)*M):[];
+  const pt_=o.parts?L.map(g=>{const c=val([g],SP,T0,o.iv0||IV0);return xs.map(s=>(val([g],s,0,.25)-c)*M)}):[];
+  let lo=Math.min(0,...ex,...nw,...pt_.flat()),hi=Math.max(0,...ex,...nw,...pt_.flat());const pad=(hi-lo)*.1||100;lo-=pad;hi+=pad;
+  const X=s=>pl+(s-x0)/(x1-x0)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  const pts=a=>a.map((v,i)=>`${X(xs[i]).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const z=Y(0),uid=Math.random().toString(36).slice(2,7);
+  const area=`M${X(x0)},${z} L${pts(ex).replace(/ /g,' L')} L${X(x1)},${z}Z`;
+  let g='';const step=W<520?800:400;
+  for(let s=Math.ceil(x0/step)*step;s<=x1;s+=step)g+=`<line x1="${X(s)}" x2="${X(s)}" y1="${pt}" y2="${H-pb}" stroke="var(--line)"/><text x="${X(s)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--mute)">${s.toLocaleString('zh-CN')}</text>`;
+  niceTicks(lo,hi).forEach(v=>g+=`<text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toLocaleString('zh-CN')}</text>`);
+  let h=`<defs><clipPath id="a${uid}"><rect x="0" y="0" width="${W}" height="${z}"/></clipPath><clipPath id="b${uid}"><rect x="0" y="${z}" width="${W}" height="${H}"/></clipPath></defs>${g}
+  <path d="${area}" fill="var(--upbg)" clip-path="url(#a${uid})"/><path d="${area}" fill="var(--dnbg)" clip-path="url(#b${uid})"/>
+  <line x1="${pl}" x2="${W-pr}" y1="${z}" y2="${z}" stroke="var(--mute)" stroke-width="1.2"/>
+  <line x1="${X(SP)}" x2="${X(SP)}" y1="${pt}" y2="${H-pb}" stroke="var(--mute)" stroke-dasharray="3 4"/>
+  ${pt_.map((a,i)=>`<polyline points="${pts(a)}" fill="none" stroke="${PARTC[i%4]}" stroke-width="2" stroke-dasharray="6 4"/>`).join('')}
+  <polyline points="${pts(ex)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(o.now){h+=`<polyline points="${pts(nw)}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+   const v=(val(L,o.S,o.T,o.iv)-cost)*M;h+=`<circle cx="${X(o.S)}" cy="${Y(v)}" r="6" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/>`}
+  if(o.mark!==undefined){const v=(val(L,o.mark,0,.25)-cost)*M;
+   h+=`<line x1="${X(o.mark)}" x2="${X(o.mark)}" y1="${z}" y2="${Y(v)}" stroke="var(--gold)" stroke-width="2"/><circle cx="${X(o.mark)}" cy="${Y(v)}" r="7" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/>`}
+  if(!L.length)h+=`<text x="${W/2}" y="${z-10}" text-anchor="middle" fill="var(--mute)">不持仓，不赚不亏</text>`;
+  svg.innerHTML=h};
+ if(svg._ro)svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);draw();
+}
+
+/* ---------- 通用：答题卡 ---------- */
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function ask(box,c,onDone){let ans=false;
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ans)return;ans=true;const i=+b.dataset.i,ok=i===c.k;
+  box.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===c.k)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+  const fb=box.querySelector('.fb');fb.innerHTML=(ok?'':'<b>差一点。</b>正确答案是：'+c.o[c.k]+'。<br>')+c.e;fb.classList.add('on');box.querySelector('.nextB').disabled=false;onDone(ok)})}
+const prog=(n,i)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?'ok':''}"></i>`).join('')}</div>`;
+const optsH=c=>`<div class="q">${c.q}</div><div class="opts">${c.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><div class="fb"></div>`;
+
+/* ---------- 策略图鉴：组合方式、口诀、场景 ---------- */
+const INFO={
+ lc:{f:'只买看涨',dec:'<b>买入</b>（付钱拿权利）+ <b>看涨期权</b>（按行权价买入的权利）。只有一块积木。',rh:'小钱博大涨，最多亏本金。',pay:'付钱',earn:'价格大涨；IV 上升也帮你',fear:'不涨、涨得慢、IV 回落、时间流逝',mp:'没有上限',ml:'付出的权利金',use:'工业硅期货 8,600，西南限电的消息刚出，你判断两周内会冲上 9,200，IV 还在低位：买入 8,600 或 8,700 看涨。',avoid:'IV 已在高位，或者你只预计小涨。'},
+ lp:{f:'只买看跌',dec:'<b>买入</b> + <b>看跌期权</b>（按行权价卖出的权利）。只有一块积木。',rh:'给下跌买保险，最多亏保费。',pay:'付钱',earn:'价格大跌；IV 上升也帮你',fear:'不跌、IV 回落、时间流逝',mp:'很大（跌到 0 为止）',ml:'付出的权利金',use:'贸易商手里有库存，怕跌价；或者你判断供应过剩、价格要跌破 8,000：买入 8,600 看跌。',avoid:'IV 已在高位，或者只预计小跌。'},
+ sc:{f:'只卖看涨',dec:'<b>卖出</b>（收钱担义务）+ <b>看涨期权</b>。别人行权时，你要按行权价卖给他。',rh:'赌它涨不上去，赚得有限，亏得无限。',pay:'收钱',earn:'价格不涨、时间流逝、IV 回落',fear:'暴涨（亏损没有上限）',mp:'收到的权利金',ml:'没有上限',use:'价格反弹到 9,000 一线前高，几次都冲不过，IV 偏高：卖出 9,000 看涨。',avoid:'小账户、重大消息公布前。新手先用熊市看涨价差代替。'},
+ sp:{f:'只卖看跌',dec:'<b>卖出</b> + <b>看跌期权</b>。别人行权时，你要按行权价买下他的货。',rh:'不跌就收租，大跌就接货。',pay:'收钱',earn:'价格不跌、时间流逝、IV 回落',fear:'大跌',mp:'收到的权利金',ml:'很大（跌到 0 为止）',use:'下游工厂本来就想在 8,200 补库：卖出 8,200 看跌先收钱，跌下去就当按 8,200 接期货多头。',avoid:'你并不想在行权价接货，或者账户承受不了大跌。新手先用牛市看跌价差代替。'},
+ ls:{f:'买看涨＋买看跌 · 同一行权价',dec:'<b>跨式</b> = 一张看涨 + 一张看跌，<b>行权价相同</b>，像跨在当前价格上两边下注。<b>买入</b>跨式就是两张都买。',rh:'两边下注，不怕方向错，就怕不动。',pay:'付两份钱',earn:'大幅波动，哪个方向都行；IV 上升',fear:'横盘、IV 回落、时间流逝',mp:'很大',ml:'两份权利金',use:'下周公布限产政策，结果可能大利多也可能大利空，价格横盘、IV 低：买入 8,600 看涨 + 买入 8,600 看跌。',avoid:'消息已经公布、IV 已经很高。'},
+ lg:{f:'买高看涨＋买低看跌',dec:'<b>宽跨式</b> = 看涨用<b>更高</b>的行权价、看跌用<b>更低</b>的行权价，两个行权价拉宽。比跨式便宜，但要波动更大才赚钱。',rh:'更便宜的双边彩票，要更大的波动才中奖。',pay:'付两份钱（比跨式少）',earn:'很大的波动；IV 上升',fear:'在两个行权价之间横盘',mp:'很大',ml:'两份权利金',use:'同样是政策前夜，但你预计会是极端行情，又想少花钱：买入 9,000 看涨 + 买入 8,200 看跌。',avoid:'只预计一般幅度的波动。'},
+ ss:{f:'卖看涨＋卖看跌 · 同一行权价',dec:'把买入跨式<b>反过来</b>：同一个行权价的看涨和看跌<b>都卖出</b>，收两份权利金。',rh:'赌它不动，两边收钱，两边都怕。',pay:'收两份钱',earn:'横盘、时间流逝、IV 回落',fear:'任何方向的大波动（亏损没有上限）',mp:'两份权利金',ml:'没有上限',use:'政策刚落地，IV 还在高位，价格在 8,500–8,700 窄幅震荡：卖出 8,600 看涨 + 卖出 8,600 看跌。',avoid:'小账户、新手、重大事件之前。'},
+ sg:{f:'卖高看涨＋卖低看跌',dec:'把买入宽跨<b>反过来</b>：卖出更高行权价的看涨 + 更低行权价的看跌，划出一个"安全区"。',rh:'划一个区间收租，出了区间就亏。',pay:'收两份钱（比跨式少）',earn:'在区间里横盘、时间流逝、IV 回落',fear:'突破区间（亏损没有上限）',mp:'两份权利金',ml:'没有上限',use:'你判断一个月内价格会在 8,200–9,000 区间：卖出 9,000 看涨 + 卖出 8,200 看跌。再在外侧各买一张更远的期权做保护，就成了风险有限的"铁鹰"。',avoid:'区间边界附近有重大消息。'},
+ bcs:{f:'买低看涨＋卖高看涨',dec:'<b>牛市</b> = 看涨方向；<b>看涨</b> = 用看涨期权搭；<b>价差</b> = 同类期权一买一卖、行权价不同。买<b>低</b>行权价看涨 + 卖<b>高</b>行权价看涨。',rh:'牛买低：买低卖高。卖掉上方的涨幅，换来更便宜的成本。',pay:'付钱（买的那张更贵）',earn:'温和上涨到高行权价附近',fear:'不涨',mp:'两个行权价之差 − 净付出',ml:'净付出',use:'预计一个月内从 8,600 涨到 9,000 左右，IV 低：买入 8,600 看涨 + 卖出 9,000 看涨。',avoid:'你预计会暴涨，因为收益封顶在高行权价。'},
+ bps:{f:'买低看跌＋卖高看跌',dec:'还是<b>牛市</b>（看涨方向），但用<b>看跌期权</b>搭：仍然是买<b>低</b>、卖<b>高</b>。卖出的高行权价看跌更贵，所以开仓<b>先收钱</b>。',rh:'牛买低；用看跌搭就先收钱，只要不跌，钱就是你的。',pay:'收钱（卖的那张更贵）',earn:'不跌（涨、横盘都行）、时间流逝、IV 回落',fear:'大跌',mp:'净收入',ml:'两个行权价之差 − 净收入',use:'判断 8,400 有强支撑、价格不太会跌破，IV 偏高：卖出 8,600 看跌 + 买入 8,200 看跌。',avoid:'IV 很低时，收的钱太少，不如用牛市看涨价差。'},
+ bec:{f:'买高看涨＋卖低看涨',dec:'<b>熊市</b>（看跌方向），用<b>看涨期权</b>搭：买<b>高</b>、卖<b>低</b>。卖出的低行权价看涨更贵，所以开仓<b>先收钱</b>。',rh:'熊买高；用看涨搭就先收钱，只要不涨，钱就是你的。',pay:'收钱（卖的那张更贵）',earn:'不涨（跌、横盘都行）、时间流逝、IV 回落',fear:'大涨',mp:'净收入',ml:'两个行权价之差 − 净收入',use:'价格反弹到 9,000 前高附近，你判断涨不上去，IV 偏高：卖出 8,600 看涨 + 买入 9,000 看涨。',avoid:'IV 很低时，收的钱太少，不如用熊市看跌价差。'},
+ bep:{f:'买高看跌＋卖低看跌',dec:'<b>熊市</b>（看跌方向），用<b>看跌期权</b>搭：买<b>高</b>行权价看跌 + 卖<b>低</b>行权价看跌。买的那张更贵，开仓付钱。',rh:'熊买高：买高卖低。卖掉下方的跌幅，换来更便宜的成本。',pay:'付钱（买的那张更贵）',earn:'温和下跌到低行权价附近',fear:'不跌',mp:'两个行权价之差 − 净付出',ml:'净付出',use:'预计季节性累库，价格会跌到 8,200 附近，IV 低：买入 8,600 看跌 + 卖出 8,200 看跌。',avoid:'你预计会暴跌，因为收益封顶在低行权价。'},
+ cbs:{f:'卖1低看涨＋买2高看涨',dec:'<b>卖 1 张</b>低行权价看涨 + <b>买 2 张</b>高行权价看涨。多买的那一张，让上方的收益没有上限。"反向"就是把比率价差（买 1 卖 2）倒过来。',rh:'卖一买二：暴涨大赚，落空不亏，最怕小涨。',pay:'接近零或小收',earn:'暴涨；IV 上升',fear:'只涨到高行权价附近就停住',mp:'没有上限',ml:'有限（价格停在高行权价时最大）',use:'市场传主产区要大规模限产：坐实会暴涨，辟谣会小跌。卖出 8,600 看涨 + 买入 2 张 9,000 看涨。',avoid:'你预计只会温和上涨。'},
+ pbs:{f:'卖1高看跌＋买2低看跌',dec:'<b>卖 1 张</b>高行权价看跌 + <b>买 2 张</b>低行权价看跌。多买的那一张，让下方的收益非常大。',rh:'卖一买二：暴跌大赚，落空不亏，最怕小跌。',pay:'接近零或小收',earn:'暴跌；IV 上升',fear:'只跌到低行权价附近就停住',mp:'很大',ml:'有限（价格停在低行权价时最大）',use:'传闻大型下游要停产：坐实会暴跌，辟谣会小涨。卖出 8,600 看跌 + 买入 2 张 8,200 看跌。',avoid:'你预计只会温和下跌。'},
+ crs:{f:'买1低看涨＋卖2高看涨',dec:'<b>买 1 张</b>低行权价看涨 + <b>卖 2 张</b>高行权价看涨。多卖的那一张是<b>裸卖</b>，上方风险没有上限。',rh:'买一卖二：涨到目标最赚，涨过头要命。',pay:'小付或小收',earn:'温和上涨到卖出的行权价附近；IV 回落',fear:'暴涨（亏损没有上限）',mp:'在卖出的行权价处最大',ml:'没有上限',use:'预计涨到 9,000 就会遇到大量套保卖盘：买入 8,600 看涨 + 卖出 2 张 9,000 看涨。',avoid:'小账户、新手。头三个月不建议做。'},
+ prs:{f:'买1高看跌＋卖2低看跌',dec:'<b>买 1 张</b>高行权价看跌 + <b>卖 2 张</b>低行权价看跌。多卖的那一张是<b>裸卖</b>，下方风险很大。',rh:'买一卖二：跌到目标最赚，跌过头要命。',pay:'小付或小收',earn:'温和下跌到卖出的行权价附近；IV 回落',fear:'暴跌',mp:'在卖出的行权价处最大',ml:'很大',use:'预计跌到 8,200 会有成本支撑：买入 8,600 看跌 + 卖出 2 张 8,200 看跌。',avoid:'小账户、新手。头三个月不建议做。'},
+ wait:{f:'不下单',dec:'不建仓。',rh:'看不清就不做。',pay:'—',earn:'—',fear:'错过机会',mp:'0',ml:'0',use:'方向和波动率都没把握；或者刚连亏几笔，需要冷静。',avoid:'机会已经很明确。'}
+};
+const KEYS=`<div class="keys"><div><b>钥匙 1 · 四块积木</b><p>所有策略都由四块积木拼成：<span class="up">买看涨</span>、<span class="dn">买看跌</span>、<span class="dn">卖看涨</span>、<span class="up">卖看跌</span>。会看这四张盈亏图，组合就是把图叠起来。</p></div>
+ <div><b>钥匙 2 · 名字 = 方向 + 用什么搭 + 结构</b><p><b>牛市/熊市</b>是方向；<b>看涨/看跌</b>是用哪种期权搭；最后是结构：<b>价差</b>（同类一买一卖）、<b>跨式</b>（一涨一跌同价）、<b>宽跨</b>（一涨一跌拉开）、<b>比率</b>（买 1 卖 2）、<b>反向</b>（卖 1 买 2）。</p></div>
+ <div><b>钥匙 3 · 牛买低、熊买高；买贵付钱，卖贵收钱</b><p>牛市价差永远<b>买低行权价、卖高行权价</b>，熊市价差相反。买的那张更贵就是付钱（适合 IV 低），卖的那张更贵就是先收钱（适合 IV 高）。这就是地图里同一列有两种价差的原因。</p></div></div>`;
+function cardHTML(s,full){const I=INFO[s.id];if(!I)return '';
+ const meta=`<div class="kv"><div>开仓<b>${I.pay}</b></div><div>最大盈利<b>${I.mp}</b></div><div>赚什么钱<b style="white-space:normal;font-size:15px">${I.earn}</b></div><div>怕什么<b style="white-space:normal;font-size:15px">${I.fear}</b></div></div>`;
+ if(!full)return `<div class="sc"><b>${s.n}</b> · <span class="f">${I.f}</span><p class="rh">"${I.rh}"</p><p style="margin:4px 0 0">${I.dec}</p></div>`;
+ const fm=FAMOF(s.id);return `<div class="sc"><h3 style="font-size:26px">${s.n}</h3>${fm?`<p class="note" style="margin:4px 0 0">家族：<b>${fm==='mis'?'单腿':FAMNAME[fm]}</b>${fm!=='mis'?` · <a href="#build" class="goFam" data-f="${fm}" style="color:var(--brand)">去积木工坊专项练习</a>`:''}</p>`:''}<p class="f" style="margin:6px 0 0">组合方式：<b>${s.L.length?legTxt(s.L):'不下单'}</b></p><p class="rh">口诀："${I.rh}"</p><p>${I.dec}</p>${s.L.length?`<div class="fig" style="min-height:230px"><svg id="bkFig"></svg></div><div class="legend" id="bkLeg"></div>`:''}${meta}<p><b>最大亏损：</b>${I.ml}</p><p><b>工业硅场景：</b>${I.use}</p><p><b>别用的时候：</b>${I.avoid}</p></div>`}
+const PARTC=['var(--fl)','var(--gold)','var(--up)','var(--dn)'];
+function partsLegend(L){return L.map((g,i)=>`<span><i style="background:none;border-top:2px dashed ${PARTC[i%4]};height:0"></i>${legTxt([g])}</span>`).join('')+'<span><i></i>合起来</span>'}
+
+/* ---------- 积木工坊：价差四兄弟专项 ---------- */
+const BROD={bcs:{c:'C',ms:1,pay:true,sc:'温和看涨 · 期权便宜'},bps:{c:'P',ms:-1,pay:false,sc:'温和看涨 · 期权偏贵'},bec:{c:'C',ms:-1,pay:false,sc:'温和看跌 · 期权偏贵'},bep:{c:'P',ms:1,pay:true,sc:'温和看跌 · 期权便宜'}};
+const AS=[8200,8300,8400,8500,8600,8700,8800,8900,9000],WS=[200,300,400,500];
+function broQ(id,A,w){const d=BROD[id],K2=d.c==='C'?A+w:A-w;return{id,A,w,pay:d.pay,sc:d.sc,main:[d.c,A,d.ms],prot:[d.c,K2,-d.ms]}}
+const BRO=['bcs','bps','bec','bep'].map(id=>broQ(id,8600,400));
+const legS=g=>`${g[2]>0?'买':'卖'} ${g[1].toLocaleString('zh-CN')} ${g[0]==='C'?'看涨':'看跌'}`;
+const BRO_RULE=`<div class="keys"><div><b>① 主腿在平值，保护腿往外</b><p>主腿放在<b>平值</b>（最接近现价的行权价）。保护腿<b>往外</b>：用看涨期权就往<b>上</b>，用看跌期权就往<b>下</b>。<br>例：现价 8,600、宽度 400 时，看涨是 8,600 和 9,000，看跌是 8,600 和 8,200。练习里<b>现价和宽度每题都会变</b>，靠规则推，别背数字。</p></div><div><b>② 主腿 + 保护腿</b><p>主腿放在平值：看涨想付钱就<b>买看涨</b>，看涨想收钱就<b>卖看跌</b>；看跌想付钱就<b>买看跌</b>，看跌想收钱就<b>卖看涨</b>。<br>保护腿：同一种期权、方向相反、往外一档。</p></div><div><b>③ 付钱还是收钱</b><p>名字里方向和期权<b>一致</b>（牛市看涨、熊市看跌）：开仓付钱，适合期权便宜。<br><b>不一致</b>（牛市看跌、熊市看涨）：开仓先收钱，适合期权偏贵。</p></div></div>`;
+let BR=null;
+function broBuild(){const q=[];const pick=()=>broQ(pickOne(['bcs','bps','bec','bep']),pickOne(AS),pickOne(WS));
+ for(let k=0;k<3;k++)q.push({type:'prot',b:pick()});
+ for(let k=0;k<4;k++)q.push({type:'full',b:pick()});
+ for(let k=0;k<3;k++)q.push({type:'pay',b:pick()});
+ for(let k=0;k<2;k++)q.push({type:'scene',b:pick()});
+ return q}
+function bro(){
+ const box=document.getElementById('buildBox');
+ if(!BR){box.innerHTML=`${BRO_RULE}<div class="card" style="max-width:none"><h3>价差四兄弟专项练习</h3><p>4 个价差长得很像，靠推理每次都要想很久。这里专门练到"不用想"：12 题，包括补保护腿、从零搭、判断付钱还是收钱、看场景选价差。每题都计时。</p><div class="bro4">${BRO.map((b,i)=>`<div class="panel"><b>${BY[b.id].n}</b><div class="note">主腿 ${legS(b.main)} · 保护腿 ${legS(b.prot)} · ${b.pay?'付钱':'先收钱'}</div><div class="fig" style="min-height:150px;margin-top:6px"><svg id="bro${i}"></svg></div></div>`).join('')}</div>
+  <p class="note">图里虚线是两条腿各自的盈亏，实线是合起来的结果。牛市的台阶往右上，熊市的往右下。</p>
+  <div class="row"><button class="btn" id="brGo">开始练习</button>${P.bro?`<span class="note">最好成绩：${P.bro.s} / 12，平均每题 ${P.bro.t} 秒</span>`:''}</div></div>`;
+  BRO.forEach((b,i)=>payoff(document.getElementById('bro'+i),[b.main,b.prot],{parts:1}));
+  document.getElementById('brGo').onclick=()=>{BR={i:0,score:0,qs:broBuild(),times:[]};bro()};return}
+ if(BR.i>=BR.qs.length){const t=(BR.times.reduce((a,b)=>a+b,0)/BR.times.length).toFixed(1);const best=P.bro;if(!best||BR.score>best.s||(BR.score===best.s&&+t<best.t)){P.bro={s:BR.score,t:+t};save()}
+  const auto=BR.score===12&&+t<=8;
+  box.innerHTML=`<div class="card done"><div class="big disp">${BR.score} / 12</div><h3>平均每题 ${t} 秒</h3><p class="lead" style="margin-inline:auto">${auto?'全对，而且很快：已经从"推理"变成"直接反应"了。':BR.score===12?'全对！再练几组，把速度压到每题 8 秒以内，就算真正熟练了。':'错题的解析里都写了主腿和保护腿，对照"三条规则"再练一组。'}</p><div class="row" style="justify-content:center"><button class="btn" id="brAgain">再练一组</button><button class="btn ghost" id="brBack">回到规则</button></div></div>`;
+  document.getElementById('brAgain').onclick=()=>{BR={i:0,score:0,qs:broBuild(),times:[]};bro()};document.getElementById('brBack').onclick=()=>{BR=null;bro()};return}
+ const q=BR.qs[BR.i],b=q.b,s=BY[b.id],t0=Date.now();let step=q.type==='full'?1:0,mainOk=true;
+ const done=(ok,ex)=>{const dt=(Date.now()-t0)/1000;BR.times.push(dt);if(ok)BR.score++;
+  box.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+  document.getElementById('brFb').innerHTML=`<div class="alert ${ok?'good':'bad'}"><b>${ok?'对了':'不对'}</b> · 用时 ${dt.toFixed(1)} 秒</div><p>${ex}</p><p><b>${s.n}</b> = 主腿 <b>${legS(b.main)}</b> + 保护腿 <b>${legS(b.prot)}</b>，${b.pay?'名字一致，开仓付钱':'名字不一致，开仓先收钱'}。</p><div class="fig" style="min-height:200px"><svg id="brFig"></svg></div><div class="legend">${partsLegend([b.main,b.prot])}</div><div class="row"><button class="btn" id="brNx">${BR.i<11?'下一题':'看成绩'}</button></div>`;
+  payoff(document.getElementById('brFig'),[b.main,b.prot],{parts:1,spot:b.A});
+  document.getElementById('brNx').onclick=()=>{BR.i++;bro()}};
+ const head=`${prog(12,BR.i)}<span class="tier t2">第 ${BR.i+1} / 12 题</span>${q.type==='prot'||q.type==='full'?`<div class="given" style="margin-top:8px">期货现价 <b>${n0(b.A)}</b>（平值行权价 ${n0(b.A)}），价差宽度 <b>${b.w}</b> 元/吨</div>`:''}`;
+ const protOpts=()=>{const c=b.main[0],near=c==='C'?b.A+b.w:b.A-b.w,far=c==='C'?b.A-b.w:b.A+b.w;return shuf([[c,near,1],[c,near,-1],[c,far,1],[c,far,-1]])};
+ if(q.type==='prot'){const o=protOpts();
+  box.innerHTML=`<div class="card" style="max-width:860px">${head}<div class="q">搭「${s.n}」：主腿已经放好了——<b>${legS(b.main)}</b>。保护腿是哪一张？</div><div class="opts">${o.map((g,i)=>`<button class="opt" data-i="${i}">${legS(g)}</button>`).join('')}</div><div id="brFb"></div></div>`;
+  box.querySelectorAll('.opt').forEach(x=>x.onclick=()=>{const g=o[+x.dataset.i],ok=g.join()===b.prot.join();x.classList.add(ok?'right':'wrong');box.querySelectorAll('.opt')[o.findIndex(h=>h.join()===b.prot.join())].classList.add('right');done(ok,ok?'保护腿：同一种期权、方向相反、往外（看涨往上、看跌往下）。':`你选了「${legS(g)}」。保护腿要满足三点：和主腿是<b>同一种期权</b>，<b>方向相反</b>，并且<b>往外</b>（看涨往上、看跌往下，这题是 ${n0(b.main[0]==='C'?b.A+b.w:b.A-b.w)}）。`)});return}
+ if(q.type==='full'){const mains=shuf([['C',b.A,1],['C',b.A,-1],['P',b.A,1],['P',b.A,-1]]);
+  box.innerHTML=`<div class="card" style="max-width:860px">${head}<div class="q">从零搭「${s.n}」。<b>第一步：主腿是哪一张？</b></div><div class="opts" id="brO">${mains.map((g,i)=>`<button class="opt" data-i="${i}">${legS(g)}</button>`).join('')}</div><div id="brFb"></div></div>`;
+  box.querySelectorAll('#brO .opt').forEach(x=>x.onclick=()=>{const g=mains[+x.dataset.i];mainOk=g.join()===b.main.join();x.classList.add(mainOk?'right':'wrong');box.querySelectorAll('#brO .opt')[mains.findIndex(h=>h.join()===b.main.join())].classList.add('right');box.querySelectorAll('#brO .opt').forEach(y=>y.disabled=true);
+   const o=protOpts();const d=document.createElement('div');d.innerHTML=`<div class="q">${mainOk?'主腿对了。':'主腿应该是「'+legS(b.main)+'」，按它继续。'}<b>第二步：保护腿是哪一张？</b></div><div class="opts" id="brP">${o.map((g,i)=>`<button class="opt" data-i="${i}">${legS(g)}</button>`).join('')}</div>`;document.getElementById('brFb').before(d);
+   d.querySelectorAll('.opt').forEach(y=>y.onclick=()=>{const h=o[+y.dataset.i],ok2=h.join()===b.prot.join();y.classList.add(ok2?'right':'wrong');d.querySelectorAll('.opt')[o.findIndex(z=>z.join()===b.prot.join())].classList.add('right');const ok=mainOk&&ok2;
+    done(ok,ok?'两步都对。':`${mainOk?'':'主腿看名字：方向 + 付钱还是收钱。'+(b.pay?'名字一致是付钱，所以主腿是买入。':'名字不一致是先收钱，所以主腿是卖出。')}${ok2?'':'保护腿：同一种期权、方向相反、往外（看涨往上、看跌往下）。'}`)})});return}
+ if(q.type==='pay'){const o=['开仓付钱','开仓先收钱'],k=b.pay?0:1;
+  box.innerHTML=`<div class="card" style="max-width:860px">${head}<div class="q">「${s.n}」开仓是付钱还是先收钱？</div><div class="opts">${o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}</div><div id="brFb"></div></div>`;
+  box.querySelectorAll('.opt').forEach(x=>x.onclick=()=>{const ok=+x.dataset.i===k;x.classList.add(ok?'right':'wrong');box.querySelectorAll('.opt')[k].classList.add('right');done(ok,`「${s.n.replace('期权价差','')}」：${b.pay?'方向和期权一致，买进的是贵的那张，所以付钱':'方向和期权不一致，卖出的是贵的那张，所以先收钱'}。`)});return}
+ const o=shuf(BRO.map(x=>x.id));
+ box.innerHTML=`<div class="card" style="max-width:860px">${head}<div class="q">场景是「${b.sc}」，用哪个价差？</div><div class="opts">${o.map((id,i)=>`<button class="opt" data-i="${i}">${BY[id].n}</button>`).join('')}</div><div id="brFb"></div></div>`;
+ box.querySelectorAll('.opt').forEach(x=>x.onclick=()=>{const id=o[+x.dataset.i],ok=id===b.id;x.classList.add(ok?'right':'wrong');box.querySelectorAll('.opt')[o.indexOf(b.id)].classList.add('right');done(ok,`方向决定牛市还是熊市；期权${b.sc.includes('便宜')?'便宜就用付钱的（名字一致）':'偏贵就用先收钱的（名字不一致）'}。`)});
+}
+
+/* ---------- 积木工坊：跨式四兄弟、比率四兄弟、场景速选 ---------- */
+const FAM={
+ strad:{n:'跨式四兄弟',rule:[['① 动就买，不动就卖','预计会大幅波动、但不知道方向，就<b>买</b>：付两份钱。预计会横盘，就<b>卖</b>：收两份钱。'],['② 同价激进，拉开保守','跨式：看涨和看跌都在<b>平值</b>。宽跨：各往外一档，<b>看涨往上、看跌往下</b>（现价 8,600、一档 400 时，就是 9,000 看涨 + 8,200 看跌）。练习里现价和档距会变。买宽跨更便宜，但要更大的波动；卖宽跨安全区更宽，但收得更少。'],['③ 看脸型','买方是<b>笑脸</b>（V 或 U 形），两边翘起；卖方是<b>哭脸</b>（倒 V 或倒 U），两边往下，风险没有上限。']],
+  m:[{id:'ls',L:[['C',8600,1],['P',8600,1]],sc:['下周公布限产政策，结果可能大利多也可能大利空；期权便宜。','价格连续三周收敛成三角形，等待变盘；IV 在一年低位。'],tq:'买入跨式最怕什么？',to:['价格横盘不动','大涨','大跌'],te:'买入跨式两边下注，哪个方向大动都赚，最怕的是不动：两份权利金一起融化。'},
+   {id:'lg',L:[['C',9000,1],['P',8200,1]],sc:['政策前夜，你预计会是极端行情，又想少花点钱。','结果两极，但期权不算便宜，想用更低的成本赌大波动。'],tq:'买入宽跨式和买入跨式相比，哪个说法对？',to:['更便宜，但要更大的波动才赚钱','更贵，但更容易赚钱','风险没有上限'],te:'两张都是虚值期权，所以便宜；代价是价格要冲出 8,200 或 9,000 以外更远，才开始赚钱。'},
+   {id:'ss',L:[['C',8600,-1],['P',8600,-1]],sc:['政策昨晚落地，期权还很贵，价格窄幅横盘。','没有新消息，价格贴着 8,600 来回小幅波动，IV 偏高。'],tq:'卖出跨式最怕什么？',to:['任何方向的大波动','价格横盘','时间流逝'],te:'卖出跨式靠横盘和时间赚钱。往哪个方向大动都会亏，而且亏损没有上限。'},
+   {id:'sg',L:[['C',9000,-1],['P',8200,-1]],sc:['你判断一个月内价格在 8,200–9,000 区间里，期权偏贵，想留宽一点的安全区。','区间震荡但振幅不小，期权偏贵，不想贴着现价卖。'],tq:'卖出宽跨式和卖出跨式相比，哪个说法对？',to:['安全区更宽，但收的钱更少','收的钱更多，风险更小','风险有上限'],te:'卖得离现价更远，价格只要待在 8,200–9,000 之间就赚，但两张虚值期权收到的钱更少。风险依然没有上限。'}],
+  legs:[[['C',8600,1],['P',8600,1]],[['C',9000,1],['P',8200,1]],[['C',8600,-1],['P',8600,-1]],[['C',9000,-1],['P',8200,-1]]]},
+ ratio:{n:'比率四兄弟',rule:[['① 比率 = 你会的价差 + 再加 1 张','先搭一个价差，再在<b>外侧那一档</b>多加 1 张同类期权。<b>多卖 1 张</b> = 比率价差（买 1 卖 2）；<b>多买 1 张</b> = 反向套利（卖 1 买 2）。'],['② 先问方向，再问信念','涨用看涨、跌用看跌。你信"<b>有目标位，到了就停</b>" → 多卖一张；你信"<b>要么不动、要么暴动</b>" → 多买一张。'],['③ 三段看结果','价格<b>没动</b>：两者都差不多持平。<b>到站</b>（停在外侧那一档）：比率价差最赚、反向套利最亏。<b>冲过头</b>：比率价差越冲越亏、反向套利越冲越赚。两者是一对镜像。']],
+  m:[{id:'crs',L:[['C',8600,1],['C',9000,-2]],sc:['预计涨到 9,000 附近就会遇到大量套保卖盘，期权偏贵。','分析师目标价 9,000，再往上供应会增加；IV 偏高。'],tq:'看涨比率价差最怕什么？',to:['暴涨，冲过 9,000 很多','横盘','小幅下跌'],te:'多卖的那张看涨期权是裸卖，价格冲过 9,000 越远，亏得越多，没有上限。'},
+   {id:'prs',L:[['P',8600,1],['P',8200,-2]],sc:['预计跌到 8,200 会有成本支撑，期权偏贵。','季节性累库，目标价 8,200，再往下硅厂会减产；IV 偏高。'],tq:'看跌比率价差最怕什么？',to:['暴跌，跌穿 8,200 很多','横盘','小幅上涨'],te:'多卖的那张看跌期权是裸卖，价格跌穿 8,200 越多，亏得越多。'},
+   {id:'cbs',L:[['C',8600,-1],['C',9000,2]],sc:['传闻主产区要大规模限产：坐实会暴涨，辟谣会小跌。','重大利多可能落地，你想暴涨时大赚、落空时也不亏。'],tq:'看涨反向套利最怕什么？',to:['只涨到 9,000 附近就停住','暴涨','下跌'],te:'价格停在 9,000 时，卖出的那张亏 400，买入的两张都还没开始赚，这是亏得最多的位置。暴涨大赚，下跌基本不亏。'},
+   {id:'pbs',L:[['P',8600,-1],['P',8200,2]],sc:['传闻大型下游要停产：坐实会暴跌，辟谣会小涨。','重大利空可能落地，你想暴跌时大赚、落空时也不亏。'],tq:'看跌反向套利最怕什么？',to:['只跌到 8,200 附近就停住','暴跌','上涨'],te:'价格停在 8,200 时亏得最多。暴跌大赚，上涨基本不亏。'}],
+  legs:null}};
+const SPREAD_SC={bcs:['预计一个月内从 8,600 温和涨到 9,000 左右，期权便宜。','需求慢慢回暖，价格一点点往上爬；IV 在一年低位。'],bps:['判断 8,400 有强支撑、价格不太会跌，期权偏贵。','温和看涨，但期权很贵，想开仓就先收钱。'],bec:['反弹到 9,000 前高附近，判断涨不上去，期权偏贵。','温和看跌，但期权很贵，想开仓就先收钱。'],bep:['预计季节性累库，价格温和跌到 8,200 左右，期权便宜。','需求慢慢转弱，价格每天小跌一点；IV 在一年低位。']};
+const legsS=L=>L.map(g=>`${g[2]>0?'买':'卖'} ${Math.abs(g[2])>1?Math.abs(g[2])+' 张 ':''}${g[1].toLocaleString('zh-CN')} ${g[0]==='C'?'看涨':'看跌'}`).join(' + ');
+function legsFor(id,A,w){const u=A+w,d=A-w;return{ls:[['C',A,1],['P',A,1]],lg:[['C',u,1],['P',d,1]],ss:[['C',A,-1],['P',A,-1]],sg:[['C',u,-1],['P',d,-1]],crs:[['C',A,1],['C',u,-2]],prs:[['P',A,1],['P',d,-2]],cbs:[['C',A,-1],['C',u,2]],pbs:[['P',A,-1],['P',d,2]]}[id]}
+function ratioLegs(m,A=8600,w=400){const c=m.L[0][0],a=A,b=c==='C'?A+w:A-w;return[[[c,a,1],[c,b,-2]],[[c,a,-1],[c,b,2]],[[c,a,2],[c,b,-1]],[[c,b,1],[c,a,-2]]]}
+const stradLegs=(A,w)=>['ls','lg','ss','sg'].map(id=>legsFor(id,A,w));
+const RDEC={crs:{sp:'bcs',x:-1,bel:'有目标位，到了就停',z:['差不多持平','赚得最多','冲得越远越亏']},cbs:{sp:'bec',x:1,bel:'要么不动、要么暴涨',z:['差不多持平','亏得最多','冲得越远越赚']},prs:{sp:'bep',x:-1,bel:'有目标位，跌到就停',z:['差不多持平','赚得最多','冲得越远越亏']},pbs:{sp:'bps',x:1,bel:'要么不动、要么暴跌',z:['差不多持平','亏得最多','冲得越远越赚']}};
+const ZN=['没动','到站','冲过头'];
+function rParts(id,A=8600,w=400){const L=legsFor(id,A,w),c=L[0][0],B=c==='C'?A+w:A-w,sp=legsFor0(RDEC[id].sp,A,w);return{sp,ex:[[c,B,RDEC[id].x]],L,B}}
+function legsFor0(id,A,w){const u=A+w,d=A-w;return{bcs:[['C',A,1],['C',u,-1]],bec:[['C',A,-1],['C',u,1]],bep:[['P',A,1],['P',d,-1]],bps:[['P',A,-1],['P',d,1]]}[id]}
+const zoneX=(id,A,w)=>{const c=legsFor(id,A,w)[0][0],s=c==='C'?1:-1;return[A-s*w*.5,A+s*w,A+s*w*2.5]};
+const plx=(L,x,A=S0)=>(val(L,x,0,.25)-val(L,A,T0,IV0))*M;
+let RI='crs';
+function ratioIntro(){const sp=id=>BY[RDEC[id].sp].n,ex=id=>{const p=rParts(id);return `再${p.ex[0][2]>0?'买':'卖'} 1 张 ${n0(p.B)} ${p.ex[0][0]==='C'?'看涨':'看跌'}`};
+ const cell=id=>`<div class="panel" style="padding:10px"><b>${BY[id].n}</b><div class="note" style="margin:2px 0 0">${legsS(legsFor(id,8600,400))}</div><p style="margin:6px 0 0;font-size:15px">= <b>${sp(id)}</b> + <b class="${RDEC[id].x>0?'up':'dn'}">${ex(id)}</b></p><p class="note" style="margin:4px 0 0">信念：${RDEC[id].bel}</p></div>`;
+ const zt=`<div class="scroll"><table class="dt" style="margin-top:8px"><tr><th>到期价格</th>${['crs','cbs','prs','pbs'].map(id=>`<th>${BY[id].n}</th>`).join('')}</tr>${ZN.map((z,i)=>`<tr><td><b>${z}</b><div class="note" style="margin:0">${['停在平值附近或往回走','正好停在外侧那一档','远远冲过外侧那一档'][i]}</div></td>${['crs','cbs','prs','pbs'].map(id=>{const t=RDEC[id].z[i];return `<td class="${/赚/.test(t)?'up':/亏/.test(t)?'dn':''}"><b>${t}</b></td>`}).join('')}</tr>`).join('')}</table></div>`;
+ return `<div class="keys">${FAM.ratio.rule.map(([t,x])=>`<div><b>${t}</b><p>${x}</p></div>`).join('')}</div>
+ <div class="panel" style="margin-top:12px"><b>2 × 2 一张表：方向 × 多出来的那一张</b><p class="note" style="margin:4px 0 8px">现价 8,600，往外一档 400。左边两格"多卖一张"，右边两格"多买一张"；上面用看涨，下面用看跌。</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${cell('crs')}${cell('cbs')}${cell('prs')}${cell('pbs')}</div></div>
+ <div class="panel" style="margin-top:12px"><b>拆开看：价差 + 1 张 = 比率</b><div class="sp" id="riTabs" style="margin:8px 0">${['crs','cbs','prs','pbs'].map(id=>`<button class="spb${id===RI?' on':''}" data-r="${id}">${BY[id].n}</button>`).join('')}</div>
+  <div class="bro4" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="panel" style="padding:8px"><b id="riT1"></b><div class="fig" style="min-height:160px;margin-top:6px"><svg id="ri1"></svg></div></div><div class="panel" style="padding:8px"><b id="riT2"></b><div class="fig" style="min-height:160px;margin-top:6px"><svg id="ri2"></svg></div></div><div class="panel" style="padding:8px"><b id="riT3"></b><div class="fig" style="min-height:160px;margin-top:6px"><svg id="ri3"></svg></div></div></div>
+  <div class="sl"><label for="riS"><span>拖动：到期时期货价格</span><b id="riV"></b></label><input type="range" id="riS" min="7400" max="9800" step="50" value="9000"></div><div id="riOut" class="readout" style="font-size:17px"></div></div>
+ <div class="panel" style="margin-top:12px"><b>三段对照：价格停在哪里，结果怎样</b>${zt}<p class="note">记住一句：<b>比率价差和反向套利是一对镜像</b>。一个在"到站"时最赚，另一个在"到站"时最亏；"冲过头"时也正好相反。</p></div>`}
+function ratioInit(){const draw=()=>{const p=rParts(RI);document.getElementById('riT1').textContent=BY[RDEC[RI].sp].n;document.getElementById('riT2').textContent=`再${p.ex[0][2]>0?'买':'卖'} 1 张 ${n0(p.B)} ${p.ex[0][0]==='C'?'看涨':'看跌'}`;document.getElementById('riT3').textContent='= '+BY[RI].n;
+  const x=+document.getElementById('riS').value;payoff(document.getElementById('ri1'),p.sp,{mark:x});payoff(document.getElementById('ri2'),p.ex,{mark:x});payoff(document.getElementById('ri3'),p.L,{mark:x});
+  const a=plx(p.sp,x),b=plx(p.ex,x),c=plx(p.L,x),zx=zoneX(RI,8600,400),zi=Math.abs(x-p.B)<=150?1:(p.L[0][0]==='C'?(x>p.B?2:0):(x<p.B?2:0));
+  document.getElementById('riV').textContent=n0(x);
+  document.getElementById('riOut').innerHTML=`价差 <span class="${a>=0?'up':'dn'}">${a>=0?'+':''}${n0(a)}</span> ＋ 多出那张 <span class="${b>=0?'up':'dn'}">${b>=0?'+':''}${n0(b)}</span> ＝ 合计 <span class="${c>=0?'up':'dn'}">${c>=0?'+':''}${n0(c)}</span> 元/手 · <span class="tier t2">${ZN[zi]}：${RDEC[RI].z[zi]}</span>`};
+ document.querySelectorAll('#riTabs .spb').forEach(b=>b.onclick=()=>{RI=b.dataset.r;document.querySelectorAll('#riTabs .spb').forEach(x=>x.classList.toggle('on',x===b));const c=legsFor(RI,8600,400)[0][0];document.getElementById('riS').value=c==='C'?9000:8200;draw()});
+ document.getElementById('riS').oninput=draw;draw()}
+let FM=null;
+function famBuild(key){const q=[];
+ if(key==='mix'){const pool=[...FAM.strad.m.map(m=>({id:m.id,sc:m.sc})),...FAM.ratio.m.map(m=>({id:m.id,sc:m.sc})),...Object.entries(SPREAD_SC).map(([id,sc])=>({id,sc}))];
+  shuf(pool).concat(shuf(pool)).slice(0,12).forEach(p=>q.push({type:'pick',id:p.id,sc:pickOne(p.sc)}));return q}
+ const M=FAM[key].m,pk=()=>pickOne(M);
+ if(key==='ratio'){for(let k=0;k<3;k++){const m=pk();q.push({type:'pick',id:m.id,sc:pickOne(m.sc)})}
+  for(let k=0;k<2;k++)q.push({type:'decomp',m:pk(),A:pickOne(AS),w:pickOne(WS)});
+  for(let k=0;k<3;k++)q.push({type:'zone',m:pk(),A:pickOne(AS),w:pickOne(WS),z:k});
+  for(let k=0;k<2;k++)q.push({type:'legs',m:pk(),A:pickOne(AS),w:pickOne(WS)});
+  for(let k=0;k<2;k++)q.push({type:'shape',m:pk(),A:pickOne(AS),w:pickOne(WS)});return shuf(q)}
+ for(let k=0;k<4;k++){const m=pk();q.push({type:'pick',id:m.id,sc:pickOne(m.sc)})}
+ for(let k=0;k<3;k++)q.push({type:'legs',m:pk(),A:pickOne(AS),w:pickOne(WS)});
+ for(let k=0;k<2;k++)q.push({type:'trait',m:pk()});
+ for(let k=0;k<3;k++)q.push({type:'shape',m:pk(),A:pickOne(AS),w:pickOne(WS)});
+ return shuf(q)}
+const allL=id=>BY[id].L;
+function fam(key){
+ const box=document.getElementById('buildBox'),F=FAM[key],best=(P.fam||{})[key];
+ if(!FM||FM.key!==key){
+  const intro=key==='ratio'?ratioIntro():key==='mix'?`<div class="keys"><div><b>先定家族</b><p><b>方向明确、幅度温和</b> → 价差四兄弟。<br><b>方向不明、只看动不动</b> → 跨式四兄弟。<br><b>有目标位，或结果两极</b> → 比率四兄弟。</p></div><div><b>再定兄弟</b><p>价差：牛熊看方向，付钱收钱看期权贵贱。<br>跨式：动就买、不动就卖；激进用同价，保守拉开一档。<br>比率：到站就停用买 1 卖 2；冲过头用卖 1 买 2。</p></div><div><b>练到什么程度</b><p>12 个策略混在一起，每题只给场景。全对、平均每题 8 秒以内，就是看到场景就能立刻选出策略。</p></div></div>`:`<div class="keys">${F.rule.map(([t,x])=>`<div><b>${t}</b><p>${x}</p></div>`).join('')}</div><div class="bro4">${F.m.map((m,i)=>`<div class="panel"><b>${BY[m.id].n}</b><div class="note">${legsS(m.L)}</div><div class="fig" style="min-height:150px;margin-top:6px"><svg id="fm${i}"></svg></div></div>`).join('')}</div>`;
+  box.innerHTML=`${intro}<div class="card" style="max-width:none;margin-top:12px"><h3>${key==='mix'?'场景速选：12 个策略混在一起':F.n+'专项练习'}</h3><p>${key==='mix'?'每题只给一个场景，从 4 个策略里选。':(key==='ratio'?'12 题：看场景选策略、拆成"价差 + 1 张"、判断价格停在三段时的结果、选组合、看图认策略。每题计时。':'12 题：看场景选策略、选出正确的组合、说出它最怕什么、看盈亏图认策略。每题计时。')}</p><div class="row"><button class="btn" id="fmGo">开始练习</button>${best?`<span class="note">最好成绩：${best.s} / 12，平均每题 ${best.t} 秒</span>`:''}</div></div>`;
+  if(key==='ratio')ratioInit();else if(key!=='mix')F.m.forEach((m,i)=>payoff(document.getElementById('fm'+i),m.L,{parts:1}));
+  document.getElementById('fmGo').onclick=()=>{FM={key,i:0,score:0,qs:famBuild(key),times:[],run:true};fam(key)};FM={key,run:false};return}
+ if(!FM.run){FM=null;return fam(key)}
+ if(FM.i>=12){const t=(FM.times.reduce((a,b)=>a+b,0)/FM.times.length).toFixed(1);P.fam=P.fam||{};const b=P.fam[key];if(!b||FM.score>b.s||(FM.score===b.s&&+t<b.t)){P.fam[key]={s:FM.score,t:+t};save()}
+  box.innerHTML=`<div class="card done"><div class="big disp">${FM.score} / 12</div><h3>平均每题 ${t} 秒</h3><p class="lead" style="margin-inline:auto">${FM.score===12&&+t<=8?'全对，而且很快：看到场景已经能直接反应了。':FM.score===12?'全对！再练几组，把速度压到每题 8 秒以内。':'看看错题解析里的规则，再练一组。'}</p><div class="row" style="justify-content:center"><button class="btn" id="fmAgain">再练一组</button><button class="btn ghost" id="fmBack">回到规则</button></div></div>`;
+  document.getElementById('fmAgain').onclick=()=>{FM={key,i:0,score:0,qs:famBuild(key),times:[],run:true};fam(key)};document.getElementById('fmBack').onclick=()=>{FM=null;fam(key)};return}
+ const q=FM.qs[FM.i],t0=Date.now(),id=q.id||q.m.id,s=BY[id];
+ const head=`${prog(12,FM.i)}<span class="tier t2">第 ${FM.i+1} / 12 题</span>`;
+ let qt,opts,k,why='';
+ if(q.type==='pick'){const fam_=FAM.strad.m.some(m=>m.id===id)?'strad':FAM.ratio.m.some(m=>m.id===id)?'ratio':'spread';
+  const sib=fam_==='spread'?Object.keys(SPREAD_SC):FAM[fam_].m.map(m=>m.id);
+  const others=key==='mix'?[...new Set(shuf(sib.filter(x=>x!==id)).slice(0,2).concat(shuf(Object.keys(INFO).filter(x=>x!==id&&x!=='wait'&&!sib.includes(x)&&!['lc','lp','sc','sp'].includes(x)))))].slice(0,3):sib.filter(x=>x!==id);
+  opts=shuf([id,...others.slice(0,3)]).map(x=>({v:x,t:BY[x].n}));k=opts.findIndex(o=>o.v===id);qt=`场景：${q.sc}<br>用哪个策略？`;
+  why=fam_==='spread'?'方向明确、幅度温和，属于价差家族；'+(INFO[id].pay.startsWith('付')?'期权便宜，用付钱的（名字一致）。':'期权偏贵，用先收钱的（名字不一致）。'):fam_==='strad'?'方向不明，只看动不动，属于跨式家族。':'有目标位或结果两极，属于比率家族。'+(RDEC[id]?`它的信念是"${RDEC[id].bel}"，${RDEC[id].x>0?'多买':'多卖'}一张。`:'')}
+ else if(q.type==='legs'){const L=key==='ratio'?ratioLegs(q.m,q.A,q.w):stradLegs(q.A,q.w),R_=legsFor(id,q.A,q.w);opts=shuf(L).map(l=>({v:l,t:legsS(l)}));k=opts.findIndex(o=>o.v.join()===R_.join());qt=`期货现价 <b>${n0(q.A)}</b>，往外一档是 <b>${q.w}</b> 元/吨。<br>「${s.n}」是怎么组合的？`}
+ else if(q.type==='decomp'){const p=rParts(id,q.A,q.w),c=p.L[0][0],ty=c==='C'?'看涨':'看跌',Bs=n0(p.B),sps=c==='C'?['bcs','bec']:['bep','bps'];
+  const all=[];sps.forEach(sp=>[1,-1].forEach(x=>all.push({v:sp+x,t:`${BY[sp].n} + 再${x>0?'买':'卖'} 1 张 ${Bs} ${ty}`})));
+  opts=shuf(all);k=opts.findIndex(o=>o.v===RDEC[id].sp+RDEC[id].x);qt=`期货现价 <b>${n0(q.A)}</b>，往外一档 <b>${q.w}</b>。<br>「${s.n}」可以拆成哪个价差再加 1 张？`;
+  why=`${s.n}（${legsS(p.L)}）= ${BY[RDEC[id].sp].n}（${legsS(p.sp)}）+ 再${RDEC[id].x>0?'买':'卖'} 1 张 ${Bs} ${ty}。${RDEC[id].x>0?'多买的那张让它冲过头时大赚。':'多卖的那张是裸卖，冲过头时会亏。'}`}
+ else if(q.type==='zone'){const p=rParts(id,q.A,q.w),zx=zoneX(id,q.A,q.w)[q.z],ZO=['差不多持平','赚得最多','亏得最多','冲得越远越赚','冲得越远越亏'],right=RDEC[id].z[q.z];
+  opts=shuf([right,...shuf(ZO.filter(x=>x!==right)).slice(0,3)]).map(t=>({v:t,t}));k=opts.findIndex(o=>o.v===right);
+  qt=`期货现价 <b>${n0(q.A)}</b>，你做了「${s.n}」（${legsS(p.L)}）。<br>到期时价格<b>${['没怎么动，停在 '+n0(zx),'正好停在 '+n0(zx)+'（外侧那一档）','冲到了 '+n0(zx)+'，远远越过外侧那一档'][q.z]}</b>，结果是？`;
+  why=`这属于"${ZN[q.z]}"。${s.n}：没动 → ${RDEC[id].z[0]}；到站 → ${RDEC[id].z[1]}；冲过头 → ${RDEC[id].z[2]}。此时每手约 ${(v=>(v>=0?'+':'')+n0(v))(plx(p.L,zx,q.A))} 元。`}
+ else if(q.type==='trait'){opts=shuf(q.m.to.map((t,i)=>({v:i,t})));k=opts.findIndex(o=>o.v===0);qt=q.m.tq;why=q.m.te}
+ else{opts=shuf(F.m.map(m=>({v:m.id,t:BY[m.id].n})));k=opts.findIndex(o=>o.v===id);qt=`这张盈亏图是哪个策略？（期货现价 ${n0(q.A)}，虚线是每条腿，实线是合起来）`}
+ box.innerHTML=`<div class="card" style="max-width:860px">${head}${q.type==='shape'?'<div class="fig" style="min-height:220px;margin:8px 0"><svg id="fmQ"></svg></div>':''}<div class="q">${qt}</div><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}</button>`).join('')}</div><div id="fmFb"></div></div>`;
+ const QL=q.A?legsFor(id,q.A,q.w):allL(id);if(q.type==='shape')payoff(document.getElementById('fmQ'),QL,{parts:1,spot:q.A});
+ box.querySelectorAll('.opt').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,ok=i===k,dt=(Date.now()-t0)/1000;FM.times.push(dt);if(ok)FM.score++;
+  box.querySelectorAll('.opt').forEach((y,j)=>{y.disabled=true;if(j===k)y.classList.add('right');else if(j===i)y.classList.add('wrong')});
+  document.getElementById('fmFb').innerHTML=`<div class="alert ${ok?'good':'bad'}"><b>${ok?'对了':'不对'}</b> · 用时 ${dt.toFixed(1)} 秒</div>${why?`<p>${why}</p>`:''}<p><b>${s.n}</b> = ${legsS(QL)}。口诀："${INFO[id].rh}"</p>${q.type!=='shape'?'<div class="fig" style="min-height:200px"><svg id="fmFig"></svg></div>':''}<div class="row"><button class="btn" id="fmNx">${FM.i<11?'下一题':'看成绩'}</button></div>`;
+  if(q.type!=='shape')payoff(document.getElementById('fmFig'),QL,{parts:1,spot:q.A||S0});
+  document.getElementById('fmNx').onclick=()=>{FM.i++;fam(key)}});
+}
+
+let BM='mis',WEAK={};
+function weakNote(id){const f=FAMOF(id);if(!f)return '';WEAK[f]=(WEAK[f]||0)+1;if(WEAK[f]<2)return '';return `<div class="alert bad" style="margin-top:8px">「${FAMNAME[f]}」这一类已经错了 ${WEAK[f]} 次。<a href="#build" class="goFam" data-f="${f}" style="color:var(--brand);font-weight:700">回积木工坊练「${FAMNAME[f]}」</a></div>`}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.goFam');if(!a)return;BM=a.dataset.f;BR=null;FM=null;setTimeout(()=>{if(location.hash==='#build')buildView()},60)});
+function buildView(){document.querySelectorAll('#bTabs .spb').forEach(x=>x.classList.toggle('on',x.dataset.m===BM));BM==='bro'?bro():BM==='mis'?build():fam(BM)}
+/* ---------- 图鉴 ---------- */
+function book(id){const s=BY[id||'bcs'];document.getElementById('bkCard').innerHTML=cardHTML(s,true);
+ if(s.L.length){payoff(document.getElementById('bkFig'),s.L,{parts:1});document.getElementById('bkLeg').innerHTML=partsLegend(s.L)}}
+
+/* ---------- 第3关：积木工坊 ---------- */
+function classify(L){L=L.filter(g=>g[2]!==0);if(!L.length)return 'wait';
+ if(L.length===1){const [c,,q]=L[0];if(Math.abs(q)!==1)return null;return c==='C'?(q>0?'lc':'sc'):(q>0?'lp':'sp')}
+ if(L.length!==2)return null;
+ const [a,b]=L;
+ if(a[0]===b[0]){const c=a[0],lo=a[1]<b[1]?a:b,hi=a[1]<b[1]?b:a;if(lo[1]===hi[1])return null;
+  if(Math.abs(lo[2])===1&&Math.abs(hi[2])===1&&lo[2]===-hi[2])return c==='C'?(lo[2]>0?'bcs':'bec'):(lo[2]>0?'bps':'bep');
+  if(c==='C'&&lo[2]===1&&hi[2]===-2)return 'crs';if(c==='C'&&lo[2]===-1&&hi[2]===2)return 'cbs';
+  if(c==='P'&&hi[2]===1&&lo[2]===-2)return 'prs';if(c==='P'&&hi[2]===-1&&lo[2]===2)return 'pbs';return null}
+ const C=a[0]==='C'?a:b,Pp=a[0]==='C'?b:a;if(Math.abs(C[2])!==1||C[2]!==Pp[2])return null;
+ if(C[1]===Pp[1])return C[2]>0?'ls':'ss';if(C[1]>Pp[1])return C[2]>0?'lg':'sg';return null}
+const MIS=[
+ {t:'热身：一块积木',x:'你判断工业硅会大涨，想花一笔小钱博涨幅，最多只亏这笔钱。',ok:['lc'],h:['只需要一块积木：付钱买一个"上涨时值钱"的权利。','买入 1 张 8,600 看涨。']},
+ {t:'给库存上保险',x:'你手里有一批工业硅库存，怕价格下跌，想花一笔保费锁住损失。',ok:['lp'],h:['保险是"买"来的。什么期权在下跌时值钱？','买入 1 张 8,600 看跌。']},
+ {t:'看涨，但嫌贵',x:'你看涨到 9,000 附近，觉得单买看涨太贵。只用<b>看涨期权</b>，搭一个更便宜的看涨策略。',ok:['bcs'],h:['口诀"牛买低"：买低行权价、卖高行权价。卖掉的那张用来降低成本。','买入 8,600 看涨 + 卖出 9,000 看涨。']},
+ {t:'看涨，还想先收钱',x:'你认为价格不会跌，而且期权很贵，想开仓就先收钱。这次只用<b>看跌期权</b>搭。',ok:['bps'],h:['还是"牛买低"，只是换成看跌期权。高行权价的看跌更贵，卖掉它就先收钱。','卖出 8,600 看跌 + 买入 8,200 看跌。']},
+ {t:'看跌，期权便宜',x:'你预计价格会跌到 8,200 附近，期权很便宜。只用<b>看跌期权</b>，搭一个成本更低的看跌策略。',ok:['bep'],h:['口诀"熊买高"：买高行权价、卖低行权价。','买入 8,600 看跌 + 卖出 8,200 看跌。']},
+ {t:'看跌，期权贵',x:'价格冲到前高附近涨不动了，期权很贵。只用<b>看涨期权</b>，搭一个"只要不涨就赚钱"、风险又有上限的策略。',ok:['bec'],h:['"熊买高"换成看涨期权：卖掉更贵的低行权价看涨，先收钱；再买一张高行权价的看涨保护。','卖出 8,600 看涨 + 买入 9,000 看涨。']},
+ {t:'不知道方向，只知道要变盘',x:'下周公布政策，可能大涨也可能大跌，期权现在很便宜。',ok:['ls','lg'],h:['两边都下注：一张看涨 + 一张看跌，都买入。','买入 8,600 看涨 + 买入 8,600 看跌（或者 9,000 看涨 + 8,200 看跌）。']},
+ {t:'赌它不动',x:'事件已经落地，价格会窄幅横盘，期权却还很贵。搭一个横盘最赚钱的策略。（想想它的风险）',ok:['ss','sg'],h:['把"两边下注"反过来：两边都卖出，收两份钱。','卖出 8,600 看涨 + 卖出 8,600 看跌（或者 9,000 看涨 + 8,200 看跌）。']},
+ {t:'利好可能落空',x:'传闻要限产：坐实会暴涨，辟谣会小跌。你想暴涨时大赚，小跌时也不亏。',ok:['cbs'],h:['卖 1 张、买 2 张同类期权，多出来的那张负责暴涨。','卖出 1 张 8,600 看涨 + 买入 2 张 9,000 看涨。']},
+ {t:'跌到目标位就停',x:'你预计价格跌到 8,200 会有成本支撑，跌到那里最理想，不太会再往下。',ok:['prs'],h:['买 1 卖 2：在目标位多卖一张，赚得最多；但多卖的那张在暴跌时风险很大。','买入 1 张 8,600 看跌 + 卖出 2 张 8,200 看跌。']}
+];
+let BL=[],bmi=0,bhint=0,bpick=null;
+const KS=[7800,8200,8600,9000,9400];
+function build(){
+ const box=document.getElementById('buildBox');let done=P.buildDone||[];
+ if(bmi>=MIS.length){const n=done.length;P.build=n;save();
+  box.innerHTML=`<div class="card done"><div class="big disp">${n} / ${MIS.length}</div><h3>${n>=MIS.length?'第3关通过：积木会搭了':'还有任务没完成'}</h3><p class="lead" style="margin-inline:auto">${n>=MIS.length?'十六个策略都只是四块积木的不同拼法。接下来看图认策略，你会发现容易多了。':'回到没完成的任务再试试，提示可以随便看。'}</p><div class="row" style="justify-content:center"><button class="btn ghost" id="bAgain">回到第一个任务</button>${n>=MIS.length?'<a class="btn" href="#quiz">去第4关</a>':''}</div></div>`;
+  document.getElementById('bAgain').onclick=()=>{bmi=0;BL=[];bhint=0;build()};return}
+ const m=MIS[bmi];
+ box.innerHTML=`<div class="prog">${MIS.map((_,i)=>`<i class="${done.includes(i)?'ok':''}"></i>`).join('')}</div>
+ <div class="ch"><div class="panel"><span class="tag">任务 ${bmi+1} / ${MIS.length}${done.includes(bmi)?' · 已完成':''}</span><h3 style="font-size:24px;margin:4px 0 8px">${m.t}</h3><p class="news">${m.x}</p>
+  <div class="fig" style="min-height:250px"><svg id="bFig"></svg></div><div class="legend" id="bLeg"></div>
+  <div id="bWhat" class="alert" style="background:var(--bg)"></div></div>
+ <div class="panel"><b>① 选一块积木</b><div class="blocks">${[['C',1,'买看涨'],['P',1,'买看跌'],['C',-1,'卖看涨'],['P',-1,'卖看跌']].map(([c,q,n])=>`<button class="blk ${bpick&&bpick[0]===c&&bpick[1]===q?'sel':''}" data-c="${c}" data-q="${q}"><svg viewBox="0 0 60 30" aria-hidden="true"><polyline points="${c==='C'?(q>0?'4,24 30,24 56,4':'4,6 30,6 56,26'):(q>0?'4,4 30,24 56,24':'4,26 30,6 56,6')}" fill="none" stroke="currentColor" stroke-width="3"/></svg>${n}</button>`).join('')}</div>
+  <b>② 选行权价</b>（期货现价 8,600）<div class="kchips">${KS.map(k=>`<button class="kc" data-k="${k}" ${bpick?'':'disabled'}>${k}</button>`).join('')}</div>
+  <b>③ 你的组合</b><div id="bLegs"></div>
+  <div class="row"><button class="btn ghost" id="bHint">${bhint===0?'给我一点提示':bhint===1?'再具体一点':'提示已全部给出'}</button><button class="btn ghost" id="bClr">清空重搭</button></div>
+  <div id="bHintTxt">${m.h.slice(0,bhint).map(t=>`<p class="rh">${t}</p>`).join('')}</div>
+  <div class="row"><button class="btn ghost" id="bPrev" ${bmi?'':'disabled'}>上一个任务</button><button class="btn" id="bNext">${bmi<MIS.length-1?'下一个任务':'完成'}</button></div></div></div>`;
+ box.querySelectorAll('.blk').forEach(b=>b.onclick=()=>{bpick=[b.dataset.c,+b.dataset.q];box.querySelectorAll('.blk').forEach(x=>x.classList.toggle('sel',x===b));box.querySelectorAll('.kc').forEach(x=>x.disabled=false)});
+ box.querySelectorAll('.kc').forEach(b=>b.onclick=()=>{if(!bpick)return;const k=+b.dataset.k,ex=BL.find(g=>g[0]===bpick[0]&&g[1]===k);if(ex)ex[2]+=bpick[1];else if(BL.length<4)BL.push([bpick[0],k,bpick[1]]);BL=BL.filter(g=>g[2]!==0);bUpd()});
+ document.getElementById('bHint').onclick=()=>{if(bhint<2){bhint++;build()}};
+ document.getElementById('bClr').onclick=()=>{BL=[];bUpd()};
+ document.getElementById('bPrev').onclick=()=>{bmi--;BL=[];bhint=0;build()};
+ document.getElementById('bNext').onclick=()=>{bmi++;BL=[];bhint=0;build();scrollTo({top:0,behavior:'smooth'})};
+ bUpd();
+}
+function bUpd(){
+ const m=MIS[bmi],L=document.getElementById('bLegs');
+ L.innerHTML=BL.length?BL.map((g,i)=>`<div class="legrow"><b class="${g[2]>0?'up':'dn'}">${legTxt([g])}</b><button class="sm" data-i="${i}" data-d="-1" aria-label="减一张">−</button><button class="sm" data-i="${i}" data-d="1" aria-label="加一张">＋</button><button class="sm" data-i="${i}" data-d="x" aria-label="删除">✕</button></div>`).join(''):'<p class="note">先在 ① 选积木，再在 ② 点行权价。同一块积木点两次就是 2 张。</p>';
+ L.querySelectorAll('.sm').forEach(b=>b.onclick=()=>{const g=BL[+b.dataset.i];if(b.dataset.d==='x')g[2]=0;else{const s=Math.sign(g[2]);g[2]=s*Math.max(1,Math.min(3,Math.abs(g[2])+ +b.dataset.d))}BL=BL.filter(g=>g[2]!==0);bUpd()});
+ payoff(document.getElementById('bFig'),BL,{parts:BL.length>1});document.getElementById('bLeg').innerHTML=BL.length>1?partsLegend(BL):'';
+ const id=BL.length?classify(BL):null,w=document.getElementById('bWhat');
+ if(!BL.length){w.innerHTML='组合会实时画在上面的图里。';w.className='alert';w.style.background='var(--bg)';return}
+ if(!id){w.className='alert';w.style.background='var(--bg)';w.innerHTML='这是一个自定义组合，不在 16 格地图里。看看图形，想想它在什么行情下赚钱。';return}
+ const s=BY[id],ok=m.ok.includes(id);
+ if(ok&&!(P.buildDone||[]).includes(bmi)){P.buildDone=[...(P.buildDone||[]),bmi];P.build=P.buildDone.length;save();document.querySelectorAll('#buildBox .prog i')[bmi].classList.add('ok')}
+ w.className='alert '+(ok?'good':'');w.style.background=ok?'':'var(--bg)';
+ w.innerHTML=(ok?`<b>任务完成！</b>你搭出了「${s.n}」。`:`你搭出了「${s.n}」，但它不是这个场景最合适的。`)+cardHTML(s,false)+(ok&&m.ok.includes('ss')?'<p style="margin:6px 0 0">注意：卖出跨式和宽跨式的风险没有上限。实盘时，在两侧各买一张更远的期权做保护更稳。</p>':'')+(ok&&m.ok.includes('prs')?'<p style="margin:6px 0 0">注意：多卖的那张在暴跌时风险很大，头三个月不建议实盘做比率价差。</p>':'');
+}
+let BOOKID='bcs';
+/* ---------- 地图首页 ---------- */
+drawMap(document.getElementById('homeMap'),s=>{document.getElementById('homeTip').innerHTML=cardHTML(s,false)+`<p style="margin:6px 0 0"><b>适合：</b>${s.g}　<a href="#book" data-b="${s.id}" style="color:var(--brand)">在图鉴里看盈亏图和工业硅场景</a></p>`;const a=document.querySelector('#homeTip a[data-b]');a.onclick=()=>{BOOKID=s.id}});
+
+/* ---------- 第1关 ---------- */
+const CARDS=[
+ {t:'期权 = 一种"权利"',a:'你看中一套100万的房子，付2万订金，约定3个月内可以按100万买下。房价涨了，你就按100万买；房价跌了，你可以不买，只损失2万订金。',b:'这份"可以买、也可以不买"的约定就是期权。<b>2万订金叫权利金，100万叫行权价，3个月叫到期日。</b>',q:'3个月内房价涨到120万，你会怎么做？',o:['按100万买下，扣掉2万订金还赚18万','放弃，因为已经付了2万','按120万买下'],k:0,e:'行情对你有利就行使权利，不利就放弃，<b>最多亏掉权利金</b>。这就是期权买方的好处。'},
+ {t:'看涨期权和看跌期权',a:'看涨期权（Call）= "按约定价格<b>买入</b>的权利"，就像房子订金。看跌期权（Put）= "按约定价格<b>卖出</b>的权利"，就像给你的货物买了一份保险。',b:'价格涨，看涨期权值钱；价格跌，看跌期权值钱。',q:'你仓库里有一车货，最怕价格下跌，应该买哪种期权来保护？',o:['看涨期权','看跌期权','都不用买'],k:1,e:'买看跌期权就是给货物上保险：跌了可以按约定价卖出，<b>损失被锁住</b>。'},
+ {t:'买方和卖方',a:'每份期权都有一买一卖。买方付权利金、拿到权利；卖方收权利金、承担义务。买方要行权时，卖方必须配合。',b:'就像保险公司：平时收保费，赚小钱很稳；一旦出大事，要赔大钱。<b>买方亏损有限，卖方亏损可能很大。</b>',q:'谁的最大亏损可能非常大？',o:['期权买方','期权卖方','两边一样'],k:1,e:'卖方收的权利金是有限的，但遇到大行情可能要赔很多。所以卖方赢的次数多，可一旦输，可能输很大。'},
+ {t:'行权价和权利金',a:'工业硅期货现价 8,600 元/吨。行权价 8,200 的看涨期权，现在马上就能"按 8,200 买、按 8,600 卖"，已经值 400 元/吨，这叫<b>内在价值</b>。行权价 9,000 的看涨期权，要涨过 9,000 才有用。',b:'越有可能赚钱的期权越贵。期权报价是元/吨，<b>1 手 = 5 吨</b>，一手的钱要再乘 5。',q:'期货现价 8,600，哪个看涨期权更贵？',o:['行权价 8,200 的','行权价 9,000 的','一样贵'],k:0,e:'行权价 8,200 的已经有 400 元/吨的实际价值，自然更贵。行权价 9,000 的叫"虚值期权"，便宜，但需要大涨才有用。'},
+ {t:'波动率 = 期权的"天气"',a:'台风季的房屋保险更贵，因为出事的概率更大。期权也一样：市场越动荡，期权越贵。',b:'期权价格里隐含的波动率叫<b>隐含波动率（IV）</b>；标的价格最近真实的波动叫<b>历史波动率（HV）</b>。<b>IV 明显高于 HV，期权就偏贵</b>；IV 低于 HV，期权就偏便宜。',q:'IV 是 40%，最近价格实际只波动了 20%（HV）。期权是贵还是便宜？',o:['偏便宜','偏贵','说不准'],k:1,e:'市场给期权定的价，按 40% 的波动来算，但价格实际只动了 20%。买期权的人多付了钱，<b>这时做卖方更有利</b>。'},
+ {t:'时间是会融化的冰棍',a:'期权有到期日。离到期越远，"还有机会"的价值越大。每过一天，这部分价值就少一点，越接近到期融化得越快。',b:'这叫<b>时间价值衰减</b>（Theta）。它对买方不利，对卖方有利。',q:'价格和波动率都没变，过了两周，你买的期权价值会怎样？',o:['变多','不变','变少'],k:2,e:'时间就是买方的成本。所以买期权要求行情<b>来得快</b>，卖期权则是在"收时间的钱"。'},
+ {t:'好决策 ≠ 好结果',a:'掷一枚硬币：正面你赢 200，反面你输 100。这一次可能输，但如果玩 100 次，平均每次能赚 (200 − 100) ÷ 2 = <b>50</b>。这个"平均每次赚多少"就叫<b>期望值</b>。',b:'交易也一样：判断对了，这一次也可能亏钱；判断错了，这一次也可能碰巧赚钱。第6关会给你两个分数：<b>盈亏</b>看这一次的结果，<b>决策星</b>只看期望值，并且对"可能亏很多"的策略扣分。',q:'一笔交易有 90% 的概率赚 100，10% 的概率亏 2000。长期来看它是？',o:['好交易，赢的次数多','坏交易，期望是亏钱','不赚不亏'],k:1,e:'0.9 × 100 − 0.1 × 2000 = <b>−110</b>。赢的次数多不代表赚钱。很多裸卖期权的账户，就是这样被一次大亏打穿的。'},
+ {t:'策略地图：方向 × 波动率',a:'选策略只要先想清楚两个问题：<b>① 价格会涨、会跌，还是不动？② 期权会变贵，还是变便宜？</b>',b:'看涨 + 波动变大 → 买看涨；横盘 + 波动变小 → 卖跨式；有方向但波动说不准 → 用价差，风险两头都有上限。',q:'你认为马上会大涨，而且市场会越来越激动（波动变大），首选哪个？',o:['卖出看跌期权','买入看涨期权','卖出跨式期权'],k:1,e:'地图左上角：上涨 + 波动率扩大 = 买入看涨期权。下一关先学会看盈亏图。'}
+];
+let li=0,lscore=0;
+function learn(){
+ const box=document.getElementById('learnBox');
+ if(li>=CARDS.length){P.learn=Math.max(P.learn,lscore);save();
+  box.innerHTML=`<div class="done"><div class="big disp">${'★'.repeat(lscore)||'加油'}</div><h3>第1关完成：${lscore}/8</h3><p class="lead" style="margin-inline:auto">概念打好了基础，接下来学会看盈亏图。</p><div class="row" style="justify-content:center"><button class="btn ghost" id="lAgain">再来一遍</button><a class="btn" href="#read">去第2关</a></div></div>`;
+  document.getElementById('lAgain').onclick=()=>{li=0;lscore=0;learn()};return}
+ const c=CARDS[li];
+ box.innerHTML=`${prog(CARDS.length,li)}<h3>${c.t}</h3><div class="ana">${c.a}</div><p>${c.b}</p>${optsH(c)}<div class="row"><button class="btn nextB" disabled>下一张</button></div>`;
+ ask(box,c,ok=>{if(ok)lscore++});box.querySelector('.nextB').onclick=()=>{li++;learn()};
+}
+
+/* ---------- 第2关：读懂盈亏图 ---------- */
+const PREM=bs('C',S0,S0,T0,IV0),PR=Math.round(PREM*M),PRT=Math.round(PREM);
+const RD=[
+ {t:'买入看涨期权',L:[['C',8600,1]],x:`工业硅期货 8,600 元/吨。你买了 1 手行权价 8,600 的看涨期权，权利金 ${PRT} 元/吨 × 5 吨 = <b>${PR.toLocaleString('zh-CN')} 元</b>。<br>· 到期价格<b>低于 8,600</b>：期权作废，你亏掉全部权利金，所以左边是一条平线。<br>· <b>高于 8,600</b>：每涨 100 元/吨，多赚 500 元，线开始往上翘。拐点就在<b>行权价</b>。`,q:'期货涨到多少，你才开始真正赚钱（盈亏平衡点）？',o:['8,600',`约 ${(8600+PRT).toLocaleString('zh-CN')}`,`约 ${(8600-PRT).toLocaleString('zh-CN')}`],k:1,e:`要先把权利金赚回来：行权价 8,600 + 权利金 ${PRT} = <b>${(8600+PRT).toLocaleString('zh-CN')}</b>。拖到这个位置，圆点正好落在零线上。`},
+ {t:'买入看跌期权',L:[['P',8600,1]],x:`你花 <b>${PR.toLocaleString('zh-CN')} 元</b>买了 1 手行权价 8,600 的看跌期权。图形和看涨正好左右对调：<b>价格越低越赚钱</b>，高于 8,600 就只亏权利金。`,q:'这手看跌期权最多会亏多少？',o:[`${PR.toLocaleString('zh-CN')} 元（全部权利金）`,'没有上限','4,300 元'],k:0,e:'买方的最大亏损就是付出去的权利金。右边那条平线就是"最多亏这么多"。'},
+ {t:'卖出看涨期权',L:[['C',8600,-1]],x:`现在你是<b>卖方</b>：卖出 1 手行权价 8,600 的看涨期权，先收 <b>${PR.toLocaleString('zh-CN')} 元</b>。图形是"买入看涨"<b>上下翻转</b>：买方赚的，就是卖方亏的。`,q:'如果期货暴涨到 10,000，会怎样？',o:[`亏约 ${((1400-PRT)*5).toLocaleString('zh-CN')} 元，而且越涨亏越多`,`最多亏 ${PR.toLocaleString('zh-CN')} 元`,`赚 ${PR.toLocaleString('zh-CN')} 元`],k:0,e:`(10,000 − 8,600 − ${PRT}) × 5 = ${((1400-PRT)*5).toLocaleString('zh-CN')} 元。卖出看涨的风险<b>没有上限</b>，右边那条线会一直往下走。`},
+ {t:'卖出看跌期权',L:[['P',8600,-1]],x:`卖出 1 手行权价 8,600 的看跌期权，先收 <b>${PR.toLocaleString('zh-CN')} 元</b>。只要价格不跌破 8,600，这笔钱就是你的；跌得越多，亏得越多。`,q:'这笔交易最多能赚多少？',o:[`${PR.toLocaleString('zh-CN')} 元（收到的权利金）`,'没有上限','4,300 元'],k:0,e:'卖方的最大盈利就是收到的权利金。<b>赚得有限、亏得可能很多</b>，所以卖方一定要看清风险再出手。'},
+ {t:'把两张图叠起来',L:[['C',8600,1],['P',8600,1]],x:`同时<b>买入 8,600 看涨 + 买入 8,600 看跌</b>，两张图叠加，就成了一个"V"字形，叫<b>买入跨式</b>。<br>地图上的 16 个策略，<b>都是这样用几张基础期权拼出来的</b>，下一关你会亲手搭。`,q:'到期时期货正好停在 8,600，会怎样？',o:[`亏得最多，约 ${(2*PR).toLocaleString('zh-CN')} 元（两份权利金）`,'赚得最多','不赚不亏'],k:0,e:'价格不动，两张期权都作废，两份权利金全亏。<b>跨式赌的是"会大动"</b>，方向无所谓。'}
+];
+let ri=0,rscore=0;
+function read(){
+ const box=document.getElementById('readBox');
+ if(ri>=RD.length){P.read=Math.max(P.read,rscore);save();
+  box.innerHTML=`<div class="done"><div class="big disp">${'★'.repeat(rscore)||'加油'}</div><h3>第2关完成：${rscore}/5</h3><p class="lead" style="margin-inline:auto">四种基础期权的盈亏图你已经会看了。下一关用它们当积木，亲手搭出组合策略。</p><div class="row" style="justify-content:center"><button class="btn ghost" id="rAgain">再来一遍</button><a class="btn" href="#build">去第3关</a></div></div>`;
+  document.getElementById('rAgain').onclick=()=>{ri=0;rscore=0;read()};return}
+ const c=RD[ri];
+ box.innerHTML=`${prog(RD.length,ri)}<h3>${c.t}</h3><p>${c.x}</p><div class="fig" style="min-height:260px"><svg id="rFig"></svg></div>
+  <div class="sl"><label>假设到期价格 <span id="rLab"></span></label><input type="range" id="rSl" min="7200" max="10000" step="10" value="9000"></div><div class="readout" id="rOut"></div>${optsH(c)}<div class="row"><button class="btn nextB" disabled>下一张</button></div>`;
+ const sl=document.getElementById('rSl'),cost=val(c.L,S0,T0,IV0);
+ const upd=()=>{const s=+sl.value,v=(val(c.L,s,0,.25)-cost)*M;document.getElementById('rLab').textContent=s.toLocaleString('zh-CN')+' 元/吨';
+  document.getElementById('rOut').innerHTML=`到期价格 ${s.toLocaleString('zh-CN')} → 一手 <span class="${cls(v)}">${fmt(v)} 元</span>`;payoff(document.getElementById('rFig'),c.L,{mark:s})};
+ sl.oninput=upd;upd();
+ ask(box,c,ok=>{if(ok)rscore++});box.querySelector('.nextB').onclick=()=>{ri++;read()};
+}
+
+/* ---------- 第4关：看图识策略（分级） ---------- */
+const TIER={easy:['lc','lp','sp','sc'],mid:['ls','lg','ss','sg','bcs','bep'],hard:['bps','bec','cbs','pbs','prs','crs']};
+const SHAPE={lc:'左边一条平线（最多亏权利金），右边往上翘：看涨的买方。',lp:'右边平、左边往上翘：看跌的买方。',ls:'像一个"V"：两边都翘起，中间亏最多。',lg:'像一个平底的"U"：底部更宽，需要更大的波动。',ss:'倒"V"：中间最赚，两边一直往下，风险没有上限。',sg:'倒过来的平顶：中间一段安全区，两边往下。',sp:'右边是一条在零线上方的平线（收的权利金），左边往下掉：卖看跌。',sc:'左边是一条在零线上方的平线（收的权利金），右边往下掉：卖看涨。',bcs:'往上的台阶：两头都是平的，先付钱，涨到 9,000 封顶。',bps:'也是往上的台阶，但这是先收钱的贷方价差：只要不跌，右边平台就是收到的钱。',bec:'往下的台阶，先收钱：只要不涨，左边平台就是收到的钱。',bep:'往下的台阶，先付钱：跌得越多赚得越多，到 8,200 封顶。',cbs:'左边一个小平台小赚，中间在 9,000 附近有个坑，右边往上翘。',pbs:'右边一个小平台小赚，中间在 8,200 附近有个坑，左边往上翘。',prs:'右边平，在 8,200 附近冒出一个尖顶，再往左一直往下掉。',crs:'左边平，在 9,000 附近冒出一个尖顶，再往右一直往下掉。'};
+let qi=0,qscore=0,qset=[];
+function buildQuiz(){const e=shuf(TIER.easy).slice(0,3).map(i=>[i,'easy']),m=shuf(TIER.mid).slice(0,3).map(i=>[i,'mid']),h=shuf(TIER.hard).slice(0,2).map(i=>[i,'hard']);qset=[...e,...m,...h]}
+function distract(id,t){const pool=t==='easy'?TIER.easy.concat(TIER.mid.slice(0,2)):TIER[t];return shuf(pool.filter(x=>x!==id)).slice(0,3)}
+function quiz(){
+ const box=document.getElementById('quizBox');
+ if(!qset.length)buildQuiz();
+ if(qi>=8){P.quiz=Math.max(P.quiz,qscore);save();
+  box.innerHTML=`<div class="card done"><div class="big disp">${'★'.repeat(qscore)||'加油'}</div><h3>第4关完成：${qscore}/8</h3><p class="lead" style="margin-inline:auto">看图能力有了。下一关练最关键的一步：自己判断现在是什么场景。</p><div class="row" style="justify-content:center"><button class="btn ghost" id="qAgain">再来一遍</button><a class="btn" href="#scene">去第5关</a></div></div>`;
+  document.getElementById('qAgain').onclick=()=>{qi=0;qscore=0;qset=[];quiz()};return}
+ const [id,t]=qset[qi],s=BY[id],opts=shuf([id,...distract(id,t)]).map(x=>BY[x]);let done=false;
+ const tn={easy:['简单','t1'],mid:['中等','t2'],hard:['困难','t3']}[t];
+ box.innerHTML=`<div class="qz"><div>${prog(8,qi)}<div class="fig"><svg id="qFig"></svg></div></div>
+  <div class="card"><span class="tier ${tn[1]}">${tn[0]}</span><div class="q" style="margin-top:0">第 ${qi+1} 题：这张图是哪个策略？</div><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.n}</button>`).join('')}</div><div class="fb" id="qfb"></div><div class="row"><button class="btn" id="qNext" disabled>下一题</button></div></div></div>`;
+ payoff(document.getElementById('qFig'),s.L);
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;done=true;const o=opts[+b.dataset.i],ok=o===s;if(ok)qscore++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(opts[j]===s)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+  const fb=document.getElementById('qfb');fb.innerHTML=`<b>${ok?'答对了！':'是「'+s.n+'」。'}</b> ${SHAPE[s.id]}<br><span style="color:var(--mute)">构造：${legTxt(s.L)}</span><p class="rh" style="font-size:16px">口诀："${INFO[s.id].rh}"</p>${ok?'':weakNote(s.id)}`;fb.classList.add('on');document.getElementById('qNext').disabled=false});
+ document.getElementById('qNext').onclick=()=>{qi++;quiz()};
+}
+
+/* ---------- 第6关：交易员实战 ---------- */
+const o=(p,d,iv,t)=>({p,d,iv,t});
+const SC=[
+ {t:'利好突破',news:'行业龙头宣布大规模减产，价格放量突破三个月的震荡区间上沿。',sh:'breakout',iv0:.22,hv:.27,pc:30,out:[o(.6,11,.30,'突破延续，一路上涨'),o(.25,3,.22,'涨势放缓'),o(.15,-5,.20,'假突破，回落到区间内')],les:'方向偏多，而且实际波动比隐含波动还大（HV > IV），期权不算贵：做买方吃涨幅最直接。但别忘了还有 15% 的假突破可能。'},
+ {t:'大数据前夜',news:'下周三公布年度供需平衡表，多空分歧很大。价格连续三周振幅越来越小，收敛成三角形。',sh:'triangle',iv0:.18,hv:.17,pc:15,out:[o(.4,11,.28,'数据利多，向上暴涨'),o(.4,-11,.28,'数据利空，向下暴跌'),o(.2,1,.16,'数据中性，没怎么动')],les:'方向猜不准，但变盘的概率很高，IV 又在一年低位：买跨式或宽跨式，大涨大跌都能赚。'},
+ {t:'高位区间',news:'上个月一次恐慌性大波动之后，价格回到 8,350–8,850 之间来回震荡，近期没有新消息。',sh:'range',iv0:.40,hv:.19,pc:85,out:[o(.7,.5,.26,'继续区间震荡'),o(.15,7,.32,'意外向上突破'),o(.15,-7,.32,'意外向下突破')],les:'IV 在一年高位，实际波动却只有它的一半：期权明显偏贵，横盘时卖方占优。但两头各有 15% 的突破风险，卖宽跨或用价差更安全。'},
+ {t:'慢牛',news:'需求稳步复苏，价格沿均线慢慢往上爬，每天涨一点，市场很平静。',sh:'slowup',iv0:.16,hv:.15,pc:12,out:[o(.6,6,.16,'慢涨延续'),o(.25,1,.15,'涨不动了，横住'),o(.15,-5,.20,'意外回调')],les:'温和看涨，IV 很低：做买方的成本很便宜，牛市看涨价差用更少的钱就能表达观点。'},
+ {t:'上涨中的高波动',news:'库存持续下降，价格稳步上涨。前几天一则未经证实的谣言让期权成交暴增。',sh:'slowup',iv0:.38,hv:.21,pc:80,out:[o(.65,6.5,.27,'继续上涨，谣言平息'),o(.15,0,.28,'横住不动'),o(.2,-5,.32,'回调')],les:'看涨，但 IV 远高于 HV：期权偏贵，同样的观点用先收钱的结构更划算，比如牛市看跌价差，还能吃到波动率回落。卖跨式期望也不错，但两边都要承担风险。'},
+ {t:'冲到前高',news:'价格一个月涨了 15%，冲到前期高点附近，几次上攻都没站稳，追涨的看涨期权成交火爆。',sh:'spike',iv0:.35,hv:.26,pc:72,out:[o(.6,-5,.26,'冲高回落'),o(.25,0,.27,'高位横盘'),o(.15,7,.35,'强势突破前高')],les:'上涨乏力，IV 又偏高：赚"涨不上去"的钱。熊市看涨价差风险有上限；裸卖看涨要小心那 15% 的突破。'},
+ {t:'利空砸盘',news:'进口大增，库存创新高，价格跌破半年来的支撑位，恐慌刚刚开始。',sh:'breakdown',iv0:.22,hv:.27,pc:30,out:[o(.6,-11,.30,'恐慌蔓延，一路下跌'),o(.25,-3,.22,'跌势放缓'),o(.15,5,.20,'假跌破，拉回区间')],les:'方向偏空，HV > IV，期权不算贵：买入看跌最直接，熊市看跌价差更省钱。'},
+ {t:'阴跌',news:'需求淡季，价格每天小跌一点，市场没什么恐慌。',sh:'slowdown',iv0:.17,hv:.16,pc:15,out:[o(.6,-6,.17,'阴跌延续'),o(.25,-1,.16,'跌不动了，横住'),o(.15,5,.20,'意外反弹')],les:'温和看跌，IV 很低：熊市看跌价差用很少的钱就能表达看空。'},
+ {t:'下跌中的高波动',news:'价格处于下跌趋势，上周一次闪崩让期权成交暴增，近期的反弹都很弱。',sh:'slowdown',iv0:.38,hv:.21,pc:80,out:[o(.65,-6.5,.27,'继续下跌，情绪平复'),o(.15,0,.28,'横住不动'),o(.2,5,.32,'反弹')],les:'看跌，但 IV 远高于 HV：熊市看涨价差先收钱，只要不涨就能留下这笔钱，风险有上限。'},
+ {t:'靴子落地',news:'市场等了一个月的政策昨晚公布，内容基本符合预期，价格只是小幅波动。',sh:'flat',iv0:.55,hv:.17,pc:98,out:[o(.8,2,.24,'市场平稳消化'),o(.2,-6,.30,'利空慢慢发酵')],les:'事件落地后，IV 会快速回落（IV Crush）。这时候买期权，方向对了也可能亏钱；卖方吃到了这块回落。'},
+ {t:'风平浪静',news:'价格连续两个月平稳小涨，情绪乐观，很多人在卖看跌期权"收租"。',sh:'calmup',iv0:.13,hv:.12,pc:3,out:[o(.85,3,.12,'继续风平浪静'),o(.15,-15,.45,'黑天鹅：突发事件暴跌')],les:'IV 在一年最低。卖看跌"收租"看起来很稳，但 15% 的暴跌概率会让它的期望变成负数。期权最便宜的时候，更适合做买方。'},
+ {t:'温和上涨有目标',news:'供需小幅偏紧，分析师普遍预计价格会温和上涨到 8,900–9,000 一带，再往上供应会增加。',sh:'slowup',iv0:.34,hv:.23,pc:70,out:[o(.65,4.5,.24,'如期涨到目标位'),o(.25,2,.25,'只涨了一点'),o(.1,10,.30,'涨过头了')],les:'目标明确、涨幅有限：牛市价差风险调整后最划算。看涨比率价差在 9,000 附近赚得最多，但有 10% 涨过头的风险，裸卖的那张会拖累它的评分。'},
+ {t:'温和下跌有目标',news:'季节性累库，分析师普遍预计价格会跌到 8,200–8,300 一带，再往下有成本支撑。',sh:'slowdown',iv0:.34,hv:.23,pc:70,out:[o(.65,-4.5,.24,'如期跌到目标位'),o(.25,-2,.25,'只跌了一点'),o(.1,-10,.30,'跌穿成本支撑')],les:'目标明确、跌幅有限：熊市价差风险调整后最划算。看跌比率价差在 8,200 附近赚得最多，但有 10% 跌过头的风险，裸卖的那张会拖累它的评分。'},
+ {t:'减产传闻',news:'市场盛传主产区要限产：如果坐实，价格可能暴涨；如果被辟谣，可能小跌。',sh:'range',iv0:.25,hv:.17,pc:62,out:[o(.45,16,.36,'限产坐实，暴涨'),o(.4,-5,.20,'传闻被辟谣，小跌'),o(.15,6,.26,'部分落实，小涨')],les:'结果两极，暴涨概率高，但期权已经偏贵：牛市看涨价差卖掉一张贵的虚值来降成本。看涨反向套利是另一种思路：暴涨时赚，辟谣时几乎不亏。'},
+ {t:'利空传闻',news:'市场传言大型买家要取消订单：如果坐实，价格可能暴跌；如果被辟谣，可能小涨。',sh:'range',iv0:.25,hv:.17,pc:62,out:[o(.45,-16,.36,'订单取消坐实，暴跌'),o(.4,5,.20,'传闻被辟谣，小涨'),o(.15,-6,.26,'部分取消，小跌')],les:'结果两极，暴跌概率高，但期权已经偏贵：熊市看跌价差卖掉一张贵的虚值来降成本。看跌反向套利是另一种思路：暴跌时赚，辟谣时几乎不亏。'}
+];
+/* ---------- 场景：三个维度、地图对应、自动生成 ---------- */
+const DIM={dir:[['up','偏多'],['flat','没有明确方向'],['down','偏空']],mag:[['big','大幅'],['mild','温和'],['small','小幅 / 到目标就停']],iv:[['cheap','期权便宜'],['rich','期权偏贵']]};
+const dimName=(k,v)=>(DIM[k].find(x=>x[0]===v)||[,''])[1];
+const sceneTxt=c=>`${dimName('dir',c.dir)} · ${dimName('mag',c.mag)} · ${dimName('iv',c.iv)}`;
+const TABLE={'big-cheap':{up:['lc','cbs'],flat:['ls','lg'],down:['lp','pbs']},'big-rich':{up:['bcs'],flat:['lg'],down:['bep']},'mild-cheap':{up:['bcs'],flat:['wait'],down:['bep']},'mild-rich':{up:['bps'],flat:['wait'],down:['bec']},'small-rich':{up:['sp','crs'],flat:['ss','sg'],down:['sc','prs']},'small-cheap':{up:['wait'],flat:['wait'],down:['wait']}};
+const TROW=[['big-cheap','大幅 · 期权便宜','直接做买方：单腿或跨式。反向套利是"怕落空"的版本'],['big-rich','大幅 · 期权偏贵','买一张、卖一张更贵的虚值来降成本：付钱的价差'],['mild-cheap','温和 · 期权便宜','付钱的价差：便宜地表达温和观点'],['mild-rich','温和 · 期权偏贵','收钱的价差：先收钱，只要不走反就赚'],['small-rich','小幅 / 到目标 · 期权偏贵','卖方结构：收时间价值；有目标位就用比率价差'],['small-cheap','小幅 · 期权便宜','期权便宜不值得卖，行情又不大：观望']];
+function sceneCells(c){const m=c.dir==='flat'&&c.mag==='mild'?'mild':c.mag;return(TABLE[m+'-'+c.iv]||{})[c.dir]||['wait']}
+function tableHTML(hl){return `<div class="scroll"><table class="dt"><thead><tr><th>幅度 · 期权</th><th class="up">偏多</th><th style="color:var(--fl)">没有明确方向</th><th class="dn">偏空</th><th>为什么</th></tr></thead><tbody>${TROW.map(([k,n,w])=>`<tr><th>${n}</th>${['up','flat','down'].map(d=>`<td class="${hl&&hl.key===k&&hl.dir===d?'hl':''}">${TABLE[k][d].map(x=>BY[x].n+(x==='wait'?'':`<span class="ft"> · ${FAMTAG[FAMOF(x)]}</span>`)).join('<br>')}</td>`).join('')}<td class="note">${w}</td></tr>`).join('')}</tbody></table></div>`}
+const NEWS={
+ 'up-big':[{t:'限电停炉',n:'西南多家硅厂因限电集中停炉，供应缺口超出市场预期，价格放量突破三个月的区间上沿。',w:'重大利多消息 + 放量突破区间'},{t:'环保限产',n:'新疆主产区宣布环保限产，涉及产能约占全国两成，期货跳空高开后继续走强。',w:'供应端大幅收缩，跳空后没有回补'},{t:'多晶硅大单',n:'多家多晶硅企业集中签下大单，现货一天上涨 300 元，期货突破前高。',w:'需求突然放大 + 突破前高'}],
+ 'up-mild':[{t:'有机硅回暖',n:'有机硅开工率连续回升，工业硅库存小幅下降，价格沿着均线一点点往上爬。',w:'基本面慢慢改善，走势是一浪比一浪高的慢涨'},{t:'平稳补库',n:'下游补库节奏平稳，现货升水慢慢走扩，期货每周小涨一点。',w:'需求稳定、没有爆发性消息，趋势温和向上'},{t:'出口回升',n:'出口订单稳步增长，社会库存连续三周微降，价格温和上行。',w:'库存缓慢下降，涨势平缓'}],
+ 'up-small':[{t:'成本支撑',n:'价格跌到 8,300 一线后，硅厂普遍挺价惜售，跌不下去了；分析师认为反弹空间也有限，看到 8,900 左右。',w:'下方有成本支撑跌不动，上方空间也有限'},{t:'小幅反弹',n:'分析师普遍预计价格会小幅反弹到 8,900–9,000 一带，再往上新增产能会释放。',w:'方向偏多，但有明确的目标位和上方压力'}],
+ 'down-big':[{t:'丰水期复产',n:'丰水期提前到来，四川、云南硅厂集中复产，供应快速增加，价格跌破半年来的支撑位。',w:'供应大幅增加 + 跌破重要支撑'},{t:'需求骤降',n:'大型多晶硅企业宣布减产三成，工业硅需求骤降，期货跳空低开。',w:'需求端突然收缩，跳空下跌'},{t:'仓单压力',n:'交易所仓单创历史新高，现货贸易商集中抛货，价格连续大跌。',w:'库存压力集中释放，恐慌刚开始'}],
+ 'down-mild':[{t:'淡季累库',n:'社会库存连续四周累积，现货成交清淡，价格每天小跌一点。',w:'库存慢慢累积，走势是一浪比一浪低的阴跌'},{t:'开工下滑',n:'有机硅开工率小幅下滑，下游采购以刚需为主，期货重心缓慢下移。',w:'需求慢慢转弱，没有恐慌'}],
+ 'down-small':[{t:'前高遇阻',n:'价格反弹到 8,900 前高附近，几次冲高都回落，上方套保卖盘很集中。',w:'上涨乏力，在阻力位反复受挫'},{t:'有限回落',n:'分析师普遍预计价格会小幅回落到 8,200–8,300 一带，那里有成本支撑。',w:'方向偏空，但下方有明确的支撑位'}],
+ 'flat-big':[{t:'政策前夜',n:'下周将公布主产区能耗政策的最终文件，结果可能利多也可能利空，价格连续三周振幅越来越小。',w:'重大事件在即，方向未知，走势收敛成三角形'},{t:'数据前夜',n:'下周三公布年度供需平衡表，多空分歧很大，价格在窄幅区间里等待方向。',w:'消息结果两极，等待变盘'}],
+ 'flat-small':[{t:'区间震荡',n:'近期没有新消息，价格在 8,400–8,800 之间来回震荡，每次到区间边缘都被拉回。',w:'没有新消息，区间上下沿都很有效'},{t:'靴子落地',n:'市场等了一个月的政策昨晚落地，内容基本符合预期，价格反应平淡。',w:'事件已经落地，不确定性消失'}]};
+const SHAPE_OF={'up-big':'breakout','up-mild':'slowup','up-small':'range','down-big':'breakdown','down-mild':'slowdown','down-small':'spike','flat-big':'triangle','flat-small':'range'};
+const VOLTXT={cheap:['期权成交清淡，报价一直不高。','近一个月市场很平静，期权没什么人买。'],rich:['前几天一次急涨急跌，期权成交暴增，到现在还没降温。','市场情绪紧张，期权报价明显偏高。']};
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+function genScene(force){
+ const dir=force&&force.dir||pickOne(['up','up','flat','down','down']),mag=force&&force.mag||(dir==='flat'?pickOne(['big','small']):pickOne(['big','mild','small'])),iv=force&&force.iv||pickOne(['cheap','rich']);
+ const key=dir+'-'+mag,it=pickOne(NEWS[key]),sg=dir==='up'?1:dir==='down'?-1:0;
+ const hv=+(.15+Math.random()*.1).toFixed(3),iv0=+(iv==='cheap'?hv*(.92+Math.random()*.13):hv*(1.38+Math.random()*.45)).toFixed(3),pc=Math.round(iv==='cheap'?6+Math.random()*26:68+Math.random()*27);
+ const vt=dir==='flat'&&mag==='big'&&iv==='rich'?'事件前大家都在抢期权，期权价格被推高了。':dir==='flat'&&mag==='big'?'奇怪的是，期权价格还没怎么涨。':pickOne(VOLTXT[iv]);
+ let out;
+ if(mag==='big'){const ivb=iv==='cheap'?iv0+.08:Math.max(iv0*.9,hv*1.3);out=dir==='flat'?[o(.4,11,ivb,'结果利多，向上暴涨'),o(.4,-11,ivb,'结果利空，向下暴跌'),o(.2,1,hv,'结果中性，没怎么动')]:[o(.6,sg*11,ivb,sg>0?'一路大涨':'一路大跌'),o(.25,sg*3,hv*1.05,sg>0?'只涨了一点':'只跌了一点'),o(.15,-sg*5,hv*1.05,'假突破，走反了')]}
+ else if(mag==='mild'){const iv1=iv==='cheap'?iv0:hv*1.05;out=[o(.6,sg*5,iv1,sg>0?'温和上涨延续':'温和下跌延续'),o(.25,sg*1.5,iv1,'走得比预期还慢'),o(.15,-sg*4,iv1*1.1,'走反了')]}
+ else{const iv1=iv==='cheap'?iv0:hv*1.05;out=dir==='flat'?[o(.7,.5,iv1,'继续区间震荡'),o(.15,6,iv1*1.2,'意外向上突破'),o(.15,-6,iv1*1.2,'意外向下突破')]:[o(.6,sg*4,iv1,sg>0?'如期涨到目标位':'如期跌到目标位'),o(.25,sg*1,iv1,'没怎么动'),o(.15,-sg*5,iv1*1.15,'方向走反了')]}
+ const truth={dir,mag,iv},cells=sceneCells(truth);
+ const ratio=(iv0/hv).toFixed(2);
+ const les=`<b>方向和幅度：</b>${it.w}，所以是「${dimName('dir',dir)} · ${dimName('mag',mag)}」。<b>期权贵贱：</b>IV ${pct(iv0)} 是 HV ${pct(hv)} 的 ${ratio} 倍，一年百分位 ${pc}，${iv==='cheap'?'期权不贵，适合做买方':'期权偏贵，适合做卖方或用先收钱的结构'}。对应地图上的：<b>${cells.map(x=>BY[x].n).join('、')}</b>。`;
+ return{t:it.t,news:it.n+vt,sh:SHAPE_OF[key],iv0,hv,pc,out,truth,les,gen:true}}
+/* 经典场景的正确解读 */
+const TRUTH={'利好突破':['up','big','cheap'],'大数据前夜':['flat','big','cheap'],'高位区间':['flat','small','rich'],'慢牛':['up','mild','cheap'],'上涨中的高波动':['up','mild','rich'],'冲到前高':['down','mild','rich'],'利空砸盘':['down','big','cheap'],'阴跌':['down','mild','cheap'],'下跌中的高波动':['down','mild','rich'],'靴子落地':['flat','small','rich'],'风平浪静':['up','mild','cheap'],'温和上涨有目标':['up','small','rich'],'温和下跌有目标':['down','small','rich'],'减产传闻':['up','big','rich'],'利空传闻':['down','big','rich']};
+function truthOf(s){if(s.truth)return s.truth;const t=TRUTH[s.t];return t?{dir:t[0],mag:t[1],iv:t[2]}:null}
+/* 场景选择器 */
+function scenePicker(el,cur,onChange){const c={...cur};
+ const draw=()=>{el.innerHTML=Object.entries(DIM).map(([k,arr])=>`<div class="sp"><span>${{dir:'① 方向',mag:'② 幅度',iv:'③ 期权'}[k]}</span>${arr.filter(([v])=>!(k==='mag'&&c.dir==='flat'&&v==='mild')).map(([v,n])=>`<button class="spb ${c[k]===v?'on':''}" data-k="${k}" data-v="${v}">${k==='mag'&&c.dir==='flat'?(v==='big'?'会大幅变盘':'区间小幅震荡'):n}</button>`).join('')}</div>`).join('');
+  el.querySelectorAll('.spb').forEach(b=>b.onclick=()=>{c[b.dataset.k]=b.dataset.v;if(c.dir==='flat'&&c.mag==='mild')c.mag=null;draw();onChange({...c})})};
+ draw()}
+const sceneDone=c=>c&&c.dir&&c.mag&&c.iv;
+function sceneCompare(p,t){return['dir','mag','iv'].map(k=>({k,ok:p[k]===t[k],me:dimName(k,p[k]),tr:dimName(k,t[k])}))}
+
+/* ---------- 第5关：看盘识场景 ---------- */
+const THREE=`<div class="keys"><div><b>① 看方向</b><p><b>偏多</b>：高点低点一起抬高、放量突破区间上沿；消息面是减产、限电、需求增加。<br><b>偏空</b>：高点低点一起降低、跌破支撑、在阻力位反复冲高回落；消息面是复产、累库、需求下降。<br><b>没有明确方向</b>：在区间里来回，或者在等一个结果未知的重大事件。</p></div>
+ <div><b>② 看幅度</b><p><b>大幅</b>：重大消息 + 放量突破或跳空；或者事件结果两极、正在收敛等待变盘。<br><b>温和</b>：基本面慢慢变化，价格一点点爬。<br><b>小幅 / 到目标就停</b>：区间震荡、靠近支撑阻力、分析师给了明确目标位、事件已经落地。</p></div>
+ <div><b>③ 看期权贵贱</b><p><b>偏贵</b>：IV ÷ HV ≥ 1.3，或者 IV 在一年里的百分位 ≥ 65。<br><b>便宜</b>：IV ÷ HV ≤ 1.1，而且百分位 ≤ 35。<br>事件前 IV 往往被推高，事件落地后快速回落；刚发生过急涨急跌，期权也会偏贵一阵。</p></div></div>`;
+function sceneMarket(s,pre){return `<span class="tag">${esc(s.t)}</span><div class="news">${s.news}</div>
+ <div class="fig" style="margin-top:12px;min-height:220px"><svg id="${pre}Fig"></svg></div>
+ <div class="ivs"><div>隐含波动率 IV<b>${pct(s.iv0)}</b></div><div>近 20 日实际波动 HV<b>${pct(s.hv)}</b></div><div>IV ÷ HV · 一年百分位<b>${(s.iv0/s.hv).toFixed(2)} · 第 ${s.pc}</b></div></div>`}
+const tkey=c=>(c.dir==='flat'&&c.mag==='mild'?'mild':c.mag)+'-'+c.iv;
+let SL=null;
+function sceneLv(){
+ const box=document.getElementById('sceneBox');
+ if(!SL){box.innerHTML=`${THREE}<div class="card" style="max-width:none"><h3>这一关只练"判断场景"</h3><p>先做 10 道看盘题：只判断方向、幅度和期权贵贱，不选策略。三项全对才算这题对。然后是 4 道<b>反向题</b>（给策略，说场景）和 3 道<b>找错题</b>（一笔交易亏了，问题出在哪一步）。</p><p>17 题答对 13 题通过。上面的"三看"可以随时对照。</p><div class="row"><button class="btn" id="slGo">开始</button></div></div>`;
+  document.getElementById('slGo').onclick=()=>{SL={i:0,score:0,qs:buildSL()};sceneLv()};return}
+ if(SL.i>=SL.qs.length){P.scene=Math.max(P.scene||0,SL.score);save();const ok=SL.score>=13;
+  box.innerHTML=`<div class="card done"><div class="big disp">${SL.score} / 17</div><h3>${ok?'第5关通过：会看场景了':'还差一点'}</h3><p class="lead" style="margin-inline:auto">${ok?'下一关把两步连起来：先判断场景，再从地图里选策略。':'需要答对 13 题。题目每次重新生成，再练一组。'}</p><div class="row" style="justify-content:center"><button class="btn ghost" id="slAgain">再练一组</button>${ok?'<a class="btn" href="#challenge">去第6关</a>':''}</div></div>`;
+  document.getElementById('slAgain').onclick=()=>{SL={i:0,score:0,qs:buildSL()};sceneLv()};return}
+ const q=SL.qs[SL.i];
+ if(q.type==='read'){let cur={};const s=q.s,T=truthOf(s);
+  box.innerHTML=`${prog(17,SL.i)}<div class="ch"><div class="panel">${sceneMarket(s,'sl')}</div><div class="panel"><b>看盘题 ${SL.i+1} / 10：判断这个盘面的场景</b><div id="slPick" style="margin-top:8px"></div><div class="row"><button class="btn" id="slSub" disabled>确认判断</button></div><div id="slFb"></div>
+   <details class="help"><summary>三看口诀</summary>${THREE}</details></div></div>`;
+  chart(document.getElementById('slFig'),hist(s.sh).map(x=>x*S0/100));
+  scenePicker(document.getElementById('slPick'),cur,c=>{cur=c;document.getElementById('slSub').disabled=!sceneDone(c)});
+  document.getElementById('slSub').onclick=()=>{const cmp=sceneCompare(cur,T),ok=cmp.every(x=>x.ok);if(ok)SL.score++;
+   document.getElementById('slPick').querySelectorAll('button').forEach(b=>b.disabled=true);document.getElementById('slSub').remove();
+   document.getElementById('slFb').innerHTML=`<div class="alert ${ok?'good':'bad'}">${ok?'<b>三项全对！</b>':'<b>有判断错了。</b>'}</div><ul class="chk">${cmp.map(x=>`<li class="${x.ok?'y':'n'}">${{dir:'方向',mag:'幅度',iv:'期权'}[x.k]}：你选「${x.me}」${x.ok?'':'，应该是「'+x.tr+'」'}</li>`).join('')}</ul><p>${s.les||''}</p>${tableHTML({key:tkey(T),dir:T.dir})}<div class="row"><button class="btn" id="slNx">下一题</button></div>`;
+   document.getElementById('slNx').onclick=()=>{SL.i++;sceneLv();scrollTo({top:0,behavior:'smooth'})}};return}
+ box.innerHTML=`<div class="card" style="max-width:860px">${prog(17,SL.i)}<span class="tier ${q.type==='rev'?'t2':'t3'}">${q.type==='rev'?'反向题：给策略，说场景':'找错题：问题出在哪一步'}</span>${optsH(q)}<div class="row"><button class="btn nextB" disabled>下一题</button></div></div>`;
+ ask(box,q,ok=>{if(ok)SL.score++;else if(q.wid){const n=weakNote(q.wid);if(n)box.querySelector('.fb').insertAdjacentHTML('beforeend',n)}});box.querySelector('.nextB').onclick=()=>{SL.i++;sceneLv()};
+}
+function buildSL(){const qs=[];
+ const reads=shuf([...shuf(SC).slice(0,3),...Array.from({length:7},()=>genScene())]);reads.forEach(s=>qs.push({type:'read',s}));
+ const keys=Object.keys(TABLE).filter(k=>k!=='small-cheap'),all=[];keys.forEach(k=>['up','flat','down'].forEach(d=>TABLE[k][d].forEach(id=>{if(id!=='wait')all.push({k,d,id})})));
+ shuf(all).slice(0,4).forEach(x=>{const sc={dir:x.d,mag:x.k.split('-')[0],iv:x.k.split('-')[1]},right=sceneTxt(sc),wrong=shuf(all.filter(y=>!TABLE[y.k][y.d].includes(x.id))).map(y=>sceneTxt({dir:y.d,mag:y.k.split('-')[0],iv:y.k.split('-')[1]})).filter((v,i,a)=>v!==right&&a.indexOf(v)===i).slice(0,2);
+  const o=shuf([right,...wrong]);qs.push({type:'rev',wid:x.id,q:`「${BY[x.id].n}」（${INFO[x.id].f}）最适合哪种场景？`,o,k:o.indexOf(right),e:`${INFO[x.id].rh}<br>它对应的场景是：<b>${right}</b>。${INFO[x.id].use}`})});
+ const OPT=['场景判断错了','场景判断对了，但策略选错了','两步都对，这次是运气不好'];
+ [0,1,2].forEach(kind=>{let s,T,Pc,S;for(let tries=0;tries<50;tries++){s=genScene();T=s.truth;if(kind===0){const dk=pickOne(['dir','mag','iv']);const alt=DIM[dk].map(x=>x[0]).filter(v=>v!==T[dk]&&!(dk==='mag'&&T.dir==='flat'&&v==='mild'));Pc={...T,[dk]:pickOne(alt)};if(Pc.dir==='flat'&&Pc.mag==='mild')continue;S=sceneCells(Pc)[0];if(sceneCells(T).includes(S))continue}
+  else if(kind===1){Pc={...T};const bad=REAL.filter(x=>!sceneCells(T).includes(x.id));S=pickOne(bad).id}else{Pc={...T};S=sceneCells(T)[0];if(S==='wait')continue}break}
+  const loss=kind===2?-(400+Math.round(Math.random()*12)*100):-(600+Math.round(Math.random()*20)*100);
+  const cmp=sceneCompare(Pc,T).filter(x=>!x.ok);
+  qs.push({type:'err',q:`盘面：${s.news}<br>IV ${pct(s.iv0)}，HV ${pct(s.hv)}，一年百分位 ${s.pc}。<br>玩家判断场景是「${sceneTxt(Pc)}」，选了「${BY[S].n}」，结果亏了 ${n0(-loss)} 元。问题出在哪一步？`,o:OPT,k:kind,
+   e:kind===0?`${cmp.map(x=>`${{dir:'方向',mag:'幅度',iv:'期权'}[x.k]}应该是「${x.tr}」，玩家判断成了「${x.me}」`).join('；')}。按他自己的判断，选「${BY[S].n}」是对应得上的，错在第一步。正确场景对应：${sceneCells(T).map(x=>BY[x].n).join('、')}。`:kind===1?`场景「${sceneTxt(T)}」判断对了，但地图上对应的是：<b>${sceneCells(T).map(x=>BY[x].n).join('、')}</b>，「${BY[S].n}」${INFO[S]?'适合的是：'+INFO[S].rh:''}。错在第二步。`:`场景判断对，「${BY[S].n}」也正是这个场景该用的策略。行情走了小概率的那一边，这是运气，不是决策错误。好决策要靠很多次重复才会变成好结果。`})});
+ return qs}
+
+const rn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+function hist(sh){const a=[];for(let i=0;i<40;i++){const t=i/39;let y;
+ switch(sh){case'breakout':y=i<35?95+3*Math.sin(i*.8):95+(i-34);break;case'triangle':y=100+6*(1-t)*Math.sin(i*.9);break;case'range':y=100+3*Math.sin(i*.7)+1.2*Math.sin(i*2.1);break;
+  case'slowup':y=88+12*t;break;case'slowdown':y=112-12*t;break;case'spike':y=i<30?86+12*i/30:98+2*Math.sin((i-30)*1.2);break;case'breakdown':y=i<35?105+3*Math.sin(i*.8):105-(i-34);break;
+  case'calmup':y=93+7*t;break;default:y=i<36?100+5*Math.sin(i*.45):100}
+ a.push(y+rn()*(sh==='calmup'?.15:sh==='range'||sh==='spike'?.8:.5))}
+ const d=100-a[39];return a.map(v=>v+d)}
+function fut(end,b=100){const a=[b];for(let i=1;i<=20;i++){const t=i/20;a.push(b+(end-b)*t+rn()*.033*b*Math.sqrt(t*(1-t)))}a[20]=end;return a}
+function niceP(lo,hi){const r=(hi-lo)/5,e=Math.pow(10,Math.floor(Math.log10(r))),st=[1,2,5,10].map(x=>x*e).find(x=>x>=r)||10*e,a=[];for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)a.push(+v.toFixed(6));return a}
+function chart(svg,h,f,n=60){const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const all=h.concat(f||[]);
+ let lo=Math.min(...all),hi=Math.max(...all);const p=(hi-lo)*.12+hi*.01;lo-=p;hi+=p;const big=hi>1000,pl=big?48:40,pr=10,pt=10,pb=24;
+ const X=i=>pl+i/(n-1)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+ let g='';niceP(lo,hi).forEach(v=>g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`);
+ g+=`<line x1="${X(39)}" x2="${X(39)}" y1="${pt}" y2="${H-pb}" stroke="var(--mute)" stroke-dasharray="3 4"/><text x="${X(39)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">今天</text>`;
+ g+=`<polyline points="${h.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.2"/>`;
+ if(f&&f.length>1){const e=f.length-1,L=f[e],up=L>=h[39],c=up?'var(--up)':'var(--dn)';g+=`<polyline points="${f.map((v,i)=>X(39+i)+','+Y(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.6"/><circle cx="${X(39+e)}" cy="${Y(L)}" r="5" fill="${c}"/><text x="${X(39+e)-8}" y="${Y(L)+(up?-10:18)}" text-anchor="end" font-size="13" font-weight="700" fill="${c}" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${big?Math.round(L).toLocaleString('zh-CN'):L.toFixed(1)}</text>`}
+ else g+=`<text x="${(X(39)+X(59))/2}" y="${(pt+H-pb)/2}" text-anchor="middle" font-size="22" fill="var(--mute)">？</text>`;
+ svg.innerHTML=g};if(svg._ro)svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);draw()}
+
+/* 决策评估：期望盈亏 − 风险扣分（±20% 范围内最大亏损的 10%） */
+function greeks(L,iv){const f=(S,v)=>val(L,S,T0,v)*M;return{dl:f(S0*1.005,iv)-f(S0*.995,iv),vg:f(S0,iv+.005)-f(S0,iv-.005)}}
+function evaluate(s){const rows=REAL.map(x=>{const c=val(x.L,S0,T0,s.iv0),ev=s.out.reduce((a,u)=>a+u.p*(val(x.L,S0*(1+u.d/100),T1,u.iv)-c)*M,0),r=risk(x.L,s.iv0);return{s:x,ev,r,score:ev-.1*r.ml}});
+ rows.push({s:BY.wait,ev:0,r:{ml:0,open:false},score:0});rows.sort((a,b)=>b.score-a.score);return rows}
+function starsFor(rows,id){const i=rows.findIndex(r=>r.s.id===id),me=rows[i];if(me.s.id==='wait')return rows[0].score<=0?3:1;return i<3&&me.score>0?3:me.score>0?2:1}
+const starH=n=>`<span class="stars">${'★'.repeat(n)}<span>${'★'.repeat(3-n)}</span></span>`;
+const bar=(v,col)=>`${Math.min(100,Math.max(0,(v-.1)/.5*100))}%`;
+
+let CH=null;
+function newGame(){if(P.coin<=0){P.coin=100000;save()}CH={i:0,list:shuf([...shuf(SC).slice(0,4),...Array.from({length:4},()=>genScene())]),st:0,sp:0,mp:0,log:[]};round()}
+function round(){
+ const box=document.getElementById('chBox');
+ if(!CH){box.innerHTML=`<div class="card"><h3>准备好了吗？</h3><p>一共 8 轮，一半是经典场景，一半是随机生成的新盘面。每轮分两步：<b>先判断场景</b>（方向、幅度、期权贵贱），<b>再从地图里选策略</b>。复盘会告诉你错在哪一步。</p><p><b>决策星</b>：按"期望盈亏 − 风险扣分"给你的选择打分，前三名得 3 星，期望为正得 2 星，否则 1 星。它只看你的判断，<b>不看运气</b>。<br><b>盈亏</b>：按这一次真实出现的结局结算。结局是随机抽出来的，<b>决策对了也可能亏钱</b>。</p><p>资金亏光就算爆仓，本局结束。</p><div class="row"><button class="btn" id="go">开始实战</button></div></div>`;document.getElementById('go').onclick=newGame;return}
+ if(CH.i>=CH.list.length||CH.bust)return summary();
+ const base=CH.list[CH.i];let s=CH.cur;if(!s||s.base!==base){const f=1+(Math.random()-.5)*.2;CH.sc={};
+  s=CH.cur={...base,base,truth:truthOf(base),iv0:+(base.iv0*f).toFixed(3),hv:+(base.hv*f).toFixed(3),pc:Math.min(99,Math.max(1,Math.round(base.pc+(Math.random()-.5)*10))),out:base.out.map(u=>({...u,d:u.d*(1+(Math.random()-.5)*.15),iv:u.iv*f})),h:hist(base.sh).map(x=>x*S0/100)}}let pick=null;
+ box.innerHTML=`${prog(8,CH.i)}
+ <div class="ch"><div class="panel"><span class="tag">第 ${CH.i+1} / 8 轮 · ${s.t}</span><div class="news">${s.news}</div>
+  <div class="fig" style="margin-top:12px;min-height:220px"><svg id="pFig"></svg></div>
+  <div class="ivs"><div>隐含波动率 IV<b id="ivNow">${pct(s.iv0)}</b></div><div>近 20 日实际波动 HV<b>${pct(s.hv)}</b></div><div>IV 在过去一年的位置<b>第 ${s.pc} 百分位</b></div></div>
+  <div class="ivbar"><i id="ivM" style="left:${bar(s.iv0)};background:var(--ink)"></i><i style="left:${bar(s.hv)};background:var(--gold)"></i></div>
+  <div class="ivlab"><span>10%</span><span><span class="key" style="background:var(--ink)"></span>IV <span class="key" style="background:var(--gold);margin-left:8px"></span>HV</span><span>60%</span></div>
+  <details class="help"><summary>三看口诀：方向、幅度、期权贵贱</summary>${THREE}</details></div>
+ <div class="panel"><b>第一步：判断场景</b><div id="chScene" style="margin:6px 0 14px"></div><b>第二步：从地图里选策略</b><div class="map" id="chMap" style="margin-top:8px"></div><div class="pick" id="pick"><p class="lead">先判断场景，再按你的判断去地图上找对应的策略。</p></div><div class="row"><button class="btn" id="order" disabled>下单，快进 20 天</button></div></div></div>`;
+ const okBtn=()=>{document.getElementById('order').disabled=!(pick&&sceneDone(CH.sc))};
+ scenePicker(document.getElementById('chScene'),CH.sc,c=>{CH.sc=c;okBtn()});
+ chart(document.getElementById('pFig'),s.h);
+ drawMap(document.getElementById('chMap'),st=>{pick=st;const c=val(st.L,S0,T0,s.iv0)*M,r=risk(st.L,s.iv0);
+  document.getElementById('pick').innerHTML=`<b>${st.n}</b><div class="legs">${legTxt(st.L)}${st.L.length?` · 开仓${c>=0?'付出':'收到'} ${Math.abs(Math.round(c)).toLocaleString('zh-CN')} 元 · <b class="${r.open?'dn':''}">最大亏损 ${mlTxt(r)}</b><span style="font-size:12px">（价格在 80–120 之间时）</span>`:''}</div>${st.L.length?'<div class="fig" style="min-height:170px;margin-top:8px"><svg id="pkFig"></svg></div>':'<p>'+st.d+'</p>'}<details style="margin-top:8px"><summary style="cursor:pointer;min-height:36px;font-weight:700;color:var(--brand)">这个策略怎么理解？</summary>${cardHTML(st,false)}<p style="margin:4px 0 0"><b>赚什么钱：</b>${INFO[st.id].earn}；<b>怕什么：</b>${INFO[st.id].fear}</p></details>`;
+  if(st.L.length)payoff(document.getElementById('pkFig'),st.L,{iv0:s.iv0});okBtn()});
+ document.getElementById('order').onclick=()=>settle(s,pick);
+}
+function settle(s,pick){
+ let u=Math.random(),k=0;while(k<s.out.length-1&&u>s.out[k].p){u-=s.out[k].p;k++}const oc=s.out[k];
+ const d=oc.d*(1+(Math.random()-.5)*.2)+rn()*.6,iv1=Math.max(.08,oc.iv+rn()*.015),S1=Math.round(S0*(1+d/100)/5)*5;
+ const pnl=L=>(val(L,S1,T1,iv1)-val(L,S0,T0,s.iv0))*M;
+ const rows=evaluate(s),mine=pnl(pick.L),star=starsFor(rows,pick.id);
+ const ed=s.out.reduce((a,u)=>a+u.p*u.d,0),gk=greeks(pick.L,s.iv0),rk=risk(pick.L,s.iv0);
+ const T=s.truth,Pc=CH.sc,cmp=sceneCompare(Pc,T),spts=cmp.filter(x=>x.ok).length,myCells=sceneCells(Pc),mapOk=myCells.includes(pick.id),tCells=sceneCells(T);CH.sp+=spts;CH.mp+=mapOk?1:0;
+ CH.st+=star;P.coin+=mine;P.ch=Math.max(P.ch,Math.min(24,CH.st));CH.log.push({t:s.t,n:pick.n,v:mine,star,spts,mapOk,sceneAll:spts===3,dirW:!cmp[0].ok,magW:!cmp[1].ok,ivW:!cmp[2].ok,buyRich:gk.vg>13&&s.iv0>s.hv*1.3,sellCheap:gk.vg<-13&&s.iv0<s.hv*1.05,wrongDir:Math.abs(ed)>2&&Math.abs(gk.dl)>64&&gk.dl*ed<0,open:rk.open,wait:pick.id==='wait'});if(P.coin<=0)CH.bust=true;save();
+ chart(document.getElementById('pFig'),s.h,fut(S1,S0));
+ document.getElementById('ivM').style.left=bar(iv1);document.getElementById('ivNow').innerHTML=`${pct(s.iv0)} → ${pct(iv1)}`;
+ document.getElementById('order').remove();document.querySelectorAll('#chMap button,#chScene button').forEach(b=>b.disabled=true);
+ const top=rows.slice(0,3).map(r=>r.s.n).join('、');
+ document.getElementById('pick').innerHTML=`<div style="color:var(--mute)">20 天后出现的结局：<b style="color:var(--ink)">${oc.t}</b>（这个结局的概率是 ${Math.round(oc.p*100)}%）<br>期货 ${S1.toLocaleString('zh-CN')}（${d>0?'+':''}${d.toFixed(1)}%），IV ${pct(s.iv0)} → ${pct(iv1)}</div>
+  <div class="two"><div><small>这一次的结果（判断 + 运气）</small><div class="res ${cls(mine)}">${fmt(mine)}</div><small>元 · ${pick.n}</small></div>
+  <div><small>决策评分（只看判断）</small>${starH(star)}<small style="margin-top:6px">${star===3?'这是本轮风险调整后最好的选择之一。':star===2?'期望为正，但不是最优。':'期望为负，或者风险太大。'}</small></div></div>
+  ${CH.bust?'<p class="dn"><b>爆仓了！</b>资金已经亏光，本局结束。裸卖期权和比率价差的无上限风险，就是这样把账户打穿的。</p>':''}
+  <div class="steps"><div><b>第一步 · 场景判断 ${spts} / 3</b><ul class="chk">${cmp.map(x=>`<li class="${x.ok?'y':'n'}">${{dir:'方向',mag:'幅度',iv:'期权'}[x.k]}：你选「${x.me}」${x.ok?'':'，应该是「'+x.tr+'」'}</li>`).join('')}</ul></div>
+  <div><b>第二步 · 对应策略 ${mapOk?'✓':'✗'}</b><p style="margin:6px 0 0">按你自己的判断，地图上对应的是「${myCells.map(x=>BY[x].n).join('、')}」，你选了「${pick.n}」。</p></div></div>
+  <div class="alert ${spts===3&&mapOk?'good':'bad'}">${spts===3&&mapOk?'两步都对。':spts<3&&mapOk?'对应没有错，<b>问题出在场景判断</b>。':spts===3?'场景看对了，<b>但对应错了策略</b>。':'场景判断和策略对应<b>两步都有问题</b>。'}正确的场景是「${sceneTxt(T)}」，对应：<b>${tCells.map(x=>BY[x].n).join('、')}</b>。</div>
+  ${spts===3&&!mapOk?weakNote(tCells[0]):''}
+  <details><summary style="cursor:pointer;min-height:36px;font-weight:700;color:var(--brand)">查看场景 → 策略决策表</summary>${tableHTML({key:tkey(T),dir:T.dir})}</details>
+  <p><b>为什么：</b>${s.les}</p><p class="note">本轮按"期望 − 风险扣分"排名前三：${top}。</p>
+  <details><summary style="cursor:pointer;min-height:36px">看看 16 个策略的完整评估</summary>
+  <div class="scroll"><table class="rkt"><thead><tr><th>策略</th><th>期望盈亏</th><th>最大亏损</th><th>决策分</th><th>这一次</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.s===pick?'me':''}"><td>${r.s.n}</td><td class="${cls(r.ev)}">${fmt(r.ev)}</td><td>${r.s.L.length?mlTxt(r.r,1):'0'}</td><td class="${cls(r.score)}">${fmt(r.score)}</td><td class="${cls(pnl(r.s.L))}">${fmt(pnl(r.s.L))}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">期望盈亏 = 各种结局的盈亏按概率加权；决策分 = 期望盈亏 − 最大亏损 × 10%。最大亏损只算价格在 80–120 之间，标"≥"的策略亏损没有上限，价格越过这个范围还会亏更多。</p></details>
+  <div class="row"><button class="btn ghost" id="toLab">在实验室复盘这一轮</button><button class="btn" id="nx">${CH.i<7&&!CH.bust?'下一轮':'查看成绩'}</button></div>`;
+ document.getElementById('toLab').onclick=()=>{LS=pick.L.length?pick:LS;LCTX={iv0:s.iv0,t:s.t};rS.value=Math.min(XH,Math.max(XL,Math.round(S1/10)*10));rV.value=Math.round(Math.min(.6,Math.max(.1,iv1))*100);rT.value=10;location.hash='#lab'};
+ document.getElementById('nx').onclick=()=>{CH.i++;round();scrollTo({top:0,behavior:'smooth'})};
+}
+function diag(){const L=CH.log,c=k=>L.filter(x=>x[k]).length,tips=[];
+ if(c('dirW'))tips.push(`有 <b>${c('dirW')}</b> 轮<b>方向</b>判断错了。回到第5关，重看"三看"里的方向信号：趋势、突破、阻力位和消息面。`);
+ if(c('magW'))tips.push(`有 <b>${c('magW')}</b> 轮<b>幅度</b>判断错了。幅度决定用单腿、价差还是卖方结构，是最容易忽略的一项。`);
+ if(c('ivW'))tips.push(`有 <b>${c('ivW')}</b> 轮<b>期权贵贱</b>判断错了。先算 IV ÷ HV，再看百分位。`);
+ const mw=L.filter(x=>x.sceneAll&&!x.mapOk).length;if(mw)tips.push(`有 <b>${mw}</b> 轮场景看对了，但<b>对应错了策略</b>。去图鉴里对照决策表。`);
+ Object.entries(WEAK).filter(([f,n])=>n>=2).forEach(([f,n])=>tips.push(`「${FAMNAME[f]}」这一类本次累计错了 <b>${n}</b> 次。<a href="#build" class="goFam" data-f="${f}" style="color:var(--brand)">回积木工坊专项练习</a>`));
+ if(c('buyRich'))tips.push(`有 <b>${c('buyRich')}</b> 轮，期权明显偏贵（IV 比 HV 高三成以上），你还在做买方。期权贵的时候，先考虑价差或卖方结构。`);
+ if(c('sellCheap'))tips.push(`有 <b>${c('sellCheap')}</b> 轮，期权并不贵，你却在卖。收的权利金太少，不够补偿风险。`);
+ if(c('wrongDir'))tips.push(`有 <b>${c('wrongDir')}</b> 轮，你的方向和行情的大概率方向相反。先看新闻和走势，判断方向。`);
+ if(c('open'))tips.push(`有 <b>${c('open')}</b> 轮，你选了亏损没有上限的策略。真实账户里，一次就可能爆仓。`);
+ if(c('wait')>2)tips.push(`你观望了 <b>${c('wait')}</b> 次。谨慎是好习惯，但机会明确的时候要敢出手。`);
+ return `<div class="card" style="text-align:left;margin:0 auto 16px;background:var(--bg)"><b>复盘：你最常犯的错</b>${tips.length?'<ul style="margin:8px 0 0;padding-left:1.2em">'+tips.map(t=>`<li>${t}</li>`).join('')+'</ul>':'<p style="margin:6px 0 0">这局没有明显的系统性错误，继续保持。</p>'}</div>`}
+function summary(){
+ const box=document.getElementById('chBox');const tot=CH.log.reduce((a,b)=>a+b.v,0);if(!CH.bust&&CH.log.length===8&&CH.st>=16&&CH.sp>=18&&!P.chPass){P.chPass=true;save()}
+ const grade=CH.bust?'爆仓了':CH.st>=21&&CH.sp>=21?'期权高手':CH.st>=16&&CH.sp>=18?'合格交易员':'见习交易员';
+ box.innerHTML=`<div class="card done" style="max-width:820px"><div class="big disp">${grade}</div><h3>场景判断 ${CH.sp} / ${CH.log.length*3} · 对应正确 ${CH.mp} / ${CH.log.length} · 决策星 ${CH.st} / ${CH.log.length*3} · 本局 <span class="${cls(tot)}">${fmt(tot)}</span> 元</h3>
+ <table class="rkt stack" style="margin:18px 0;text-align:left"><thead><tr><th>行情</th><th>场景</th><th>对应</th><th style="text-align:left">你的选择</th><th>盈亏（元）</th><th>决策星</th></tr></thead><tbody>${CH.log.map(l=>`<tr><td>${esc(l.t)}</td><td>${l.spts} / 3</td><td>${l.mapOk?'✓':'✗'}</td><td style="text-align:left">${l.n}</td><td class="${cls(l.v)}">${fmt(l.v)}</td><td style="color:var(--gold)">${'★'.repeat(l.star)}</td></tr>`).join('')}</tbody></table>
+ ${diag()}<p class="lead" style="margin-inline:auto">记住三句话：<b>方向决定用看涨还是看跌；IV 比 HV 贵就做卖方，便宜就做买方；拿不准就用价差，把风险锁住。</b>${CH.st>=16&&tot<0?'<br>这局决策星不错，钱却亏了，说明是运气不好。好决策要靠很多次重复，才能变成好结果。':''}</p>
+ <p style="margin:0 0 6px">${P.chPass?'<b class="up">第6关已通过。</b> <a href="#rules" style="color:var(--brand)">去第7关：工业硅期权的合约与规则</a>':'通过条件：完整打完 8 轮不爆仓，场景判断 ≥ 18 / 24，决策星 ≥ 16。'}</p><div class="row" style="justify-content:center"><button class="btn" id="again">再玩一局</button><a class="btn ghost" href="#lab">去实验室复盘</a><button class="btn ghost" id="reset">资金重置为 10 万元</button></div></div>`;
+ document.getElementById('again').onclick=newGame;document.getElementById('reset').onclick=()=>{P.coin=100000;save()};
+}
+
+/* ---------- 实验室 ---------- */
+let LS=BY.lc,LCTX=null;
+const rS=document.getElementById('rS'),rV=document.getElementById('rV'),rT=document.getElementById('rT');
+function lab(){const S=+rS.value,v=+rV.value/100,d=+rT.value,T=d/365,L=LS.L;
+ document.getElementById('lS').textContent=S.toLocaleString('zh-CN')+' 元/吨';document.getElementById('lV').textContent=rV.value+'%';document.getElementById('lT').textContent=d+' 天';
+ document.getElementById('labName').textContent=LS.n;document.getElementById('labLegs').innerHTML=legTxt(L)+' · 最大亏损 '+mlTxt(risk(L,LCTX?LCTX.iv0:IV0))+'<br>'+LS.d;
+ const iv0=LCTX?LCTX.iv0:IV0;
+ document.getElementById('labCtx').innerHTML=LCTX?`正在复盘「${LCTX.t}」：开仓时 IV ${pct(iv0)}，滑块已放到 20 天后的结局。<button class="btn ghost" id="ctxOff" style="min-height:36px;padding:4px 12px;margin-left:8px">回到默认开仓条件</button>`:'';
+ if(LCTX)document.getElementById('ctxOff').onclick=()=>{LCTX=null;rS.value=S0;rV.value=25;rT.value=30;lab()};
+ payoff(document.getElementById('labFig'),L,{now:1,S,T,iv:v,iv0});
+ const cost=val(L,S0,T0,iv0),f=(s,t,vv)=>val(L,s,t,vv)*M,p=f(S,T,v)-cost*M;
+ const dl=f(S+50,T,v)-f(S-50,T,v),vg=f(S,T,v+.005)-f(S,T,Math.max(.01,v-.005)),th=T>1/365?f(S,T-1/365,v)-f(S,T,v):0;
+ const box=(t,n,u)=>`<div>${t}<b class="${cls(n)}">${fmt(n)}${u}</b></div>`;
+ document.getElementById('labGk').innerHTML=box('现在平仓盈亏（一手）',p,' 元')+box('期货每涨 100 元/吨',dl,' 元')+box('波动率每升 1%',vg,' 元')+box('每过 1 天',th,' 元');
+}
+drawMap(document.getElementById('labMap'),s=>{if(s.L.length)LS=s;lab()},'lc');
+[rS,rV,rT].forEach(r=>r.oninput=lab);
+document.getElementById('labReset').onclick=()=>{LCTX=null;rS.value=S0;rV.value=25;rT.value=30;lab()};
+
+/* ---------- 第7关：合约与规则 ---------- */
+const RULES=[
+ {t:'标的和交易单位',x:'工业硅期权的标的是<b>工业硅期货合约</b>，不是现货。1 手期权对应 1 手期货 = <b>5 吨</b>，报价单位是元/吨。所以屏幕上看到的期权价格要 <b>× 5</b> 才是一手的钱。<br>工业硅期货的最小变动价位是 <b>5 元/吨</b>，跳一下就是 5 × 5 = <b>25 元/手</b>；交易所的最低交易保证金是合约价值的 <b>10%</b>，8,600 元/吨时一手期货约占 8,600 × 5 × 10% = <b>4,300 元</b>。',q:'买入 1 手报价 200 元/吨的工业硅期权，要付多少权利金？',o:['200 元','1,000 元','2,000 元'],k:1,e:'200 元/吨 × 5 吨 = <b>1,000 元</b>。新手最常见的错误就是忘了乘合约单位。'},
+ {t:'看懂合约代码',x:'代码格式是 <b>品种 + 标的期货月份 − C/P − 行权价</b>。例如 SI2605-C-8800：以 SI2605 期货为标的、行权价 8,800 的看涨期权。',q:'SI2605-P-8400 是什么？',o:['以 SI2605 期货为标的、行权价 8,400 的看跌期权','2026 年 5 月到期、行权价 8,400 的看涨期权','可以按 8,400 元买入 5 吨现货的权利'],k:0,e:'C 是看涨（Call），P 是看跌（Put）。2605 是<b>标的期货</b>的月份，不是期权到期的月份，下一题会讲。'},
+ {t:'什么时候到期',x:'工业硅期权的最后交易日是<b>标的期货交割月份前一个月的第 5 个交易日</b>。期权比它的标的期货早一个多月到期。',q:'SI2605 系列期权大约什么时候到期？',o:['2026 年 4 月的第 5 个交易日','2026 年 5 月的第 5 个交易日','2026 年 5 月底'],k:0,e:'交割月是 5 月，前一个月是 4 月，所以在 <b>4 月第 5 个交易日</b>到期。按"2605 = 5 月到期"去算，会把到期日记晚一个月。'},
+ {t:'行权价间距',x:'行权价在 1 万元/吨以下时，间距是 <b>100 元/吨</b>（1 万到 3 万之间是 200 元）。交易所会挂出覆盖上一交易日结算价上下一定范围的行权价。',q:'工业硅期货在 8,600 附近时，能交易的行权价是哪一组？',o:['8,500、8,600、8,700……','8,550、8,600、8,650……','只有 8,600'],k:0,e:'间距 100 元，所以是 8,500、8,600、8,700 这样的整百数。'},
+ {t:'美式行权',x:'工业硅期权是<b>美式</b>：买方在到期日及之前的任何一个交易日都可以申请行权。但提前行权等于放弃剩下的时间价值，<b>多数时候直接平仓更划算</b>。',q:'买方什么时候可以行权？',o:['到期日及之前的任何一个交易日','只能在到期日','只能在到期后'],k:0,e:'美式期权随时可以行权，欧式期权只能在到期日行权。但能行权不代表应该行权：平仓能把时间价值一起卖掉。'},
+ {t:'行权得到的是期货',x:'商品期权行权后，你得到的是<b>期货持仓</b>：看涨期权行权，变成按行权价开的期货<b>多头</b>；看跌期权行权，变成期货<b>空头</b>。这个期货仓位需要交期货保证金，之后还会随行情涨跌。',q:'你持有 1 手 SI2605-C-8400 并行权，得到什么？',o:['1 手开仓价 8,400 的工业硅期货多头，需要交期货保证金','一笔现金差价，交易结束','5 吨工业硅现货'],k:0,e:'行权后变成期货持仓，不是拿到现金。账户资金不够交期货保证金，就会被追保。'},
+ {t:'到期自动行权',x:'到期日，交易所按标的期货的结算价，对没有提交申请的<b>实值期权自动行权</b>，其他期权自动放弃。买方可以在到期日申请放弃行权。',q:'到期日收盘时，你还拿着 10 手实值看涨期权，账户里钱不多，会怎样？',o:['自动行权变成 10 手期货多头，保证金不够会被追保甚至强平','交易所自动按差价给你现金','期权自动作废，什么都不发生'],k:0,e:'这是新手最容易踩的坑。<b>不想要期货持仓，就要在到期前平掉实值期权</b>，或者在到期日申请放弃。'},
+ {t:'下单与流动性',x:'期权合约多，成交分散。深度虚值和远月合约的<b>买卖价差</b>往往很大。用<b>限价单</b>，不要用市价单；买入吃卖价，卖出吃买价，一买一卖就亏掉一个价差。',q:'某期权买价 52、卖价 68，你想尽快买入，合理的做法是？',o:['先在 60 左右挂限价单，没成交再一点点往上改','直接下市价单','挂 75 保证成交'],k:0,e:'价差 16 元/吨，一手就是 80 元。挂在中间价附近，往往能省下一半价差。'},
+ {t:'开户门槛',x:'在期货公司开通商品期权交易权限，主要有三个条件：<b>开通前连续 5 个交易日保证金账户可用资金都不低于 10 万元</b>；通过期权知识测试（80 分及格）；有累计 10 个交易日、20 笔以上的仿真交易记录，或者近三年有 10 笔以上的实盘期货/期权成交记录。',q:'下面哪一项<b>不是</b>商品期权开户的硬性条件？',o:['证券账户里有 50 万元资产','通过期权知识测试','有仿真交易或实盘成交记录'],k:0,e:'"日均资产 50 万"是券商端 ETF 期权的门槛。期货公司的商品期权要求的是保证金账户可用资金连续 5 个交易日不低于 10 万元。'},
+ {t:'风险度和强平',x:'期货公司用<b>风险度 = 占用保证金 ÷ 客户权益</b>来盯账户。风险度超过 100%（可用资金为负），又没有及时追加资金或减仓，期货公司有权<b>强行平仓</b>，而且合同里通常约定可以不提前通知。',q:'你卖出期权后行情不利，账户可用资金变成负数，会怎样？',o:['期货公司可能直接强行平仓，不一定提前通知','交易所会等你回本','只会收到一条提醒短信，仓位不受影响'],k:0,e:'强平通常发生在最不利的价格上。卖方一定要给保证金留足余量，第9关会让你亲身体验。'}
+];
+let rli=0,rlscore=0;
+function rules(){
+ const box=document.getElementById('rulesBox');
+ if(rli>=RULES.length){P.rules=Math.max(P.rules,rlscore);save();const ok=rlscore>=8;
+  box.innerHTML=`<div class="done"><div class="big disp">${rlscore} / 10</div><h3>${ok?'第7关通过':'还差一点'}</h3><p class="lead" style="margin-inline:auto">${ok?'规则心里有数了，接下来学会下单前算账。':'需要答对 8 题。这些规则在实盘里每一条都会用到，再过一遍吧。'}</p><div class="row" style="justify-content:center"><button class="btn ghost" id="rlAgain">再来一遍</button>${ok?'<a class="btn" href="#calc">去第8关</a>':''}</div></div>`;
+  document.getElementById('rlAgain').onclick=()=>{rli=0;rlscore=0;rules()};return}
+ const c=RULES[rli];
+ box.innerHTML=`${prog(RULES.length,rli)}<h3>${c.t}</h3><p>${c.x}</p>${optsH(c)}<div class="row"><button class="btn nextB" disabled>下一题</button></div>`;
+ ask(box,c,ok=>{if(ok)rlscore++});box.querySelector('.nextB').onclick=()=>{rli++;rules()};
+}
+
+/* ---------- 第8关：开仓前计算 ---------- */
+const ri_=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const n0=x=>Math.round(x).toLocaleString('zh-CN');
+function calcGen(){
+ const F=Math.round((8400+Math.random()*500)/5)*5,A=Math.round(F/100)*100,FMR=.10,out=[];
+ const Kc=A+100,p=ri_(150,260);
+ out.push({t:'权利金',g:`工业硅期货 ${n0(F)} 元/吨，1 手 = 5 吨`,q:`买入 1 手 SI2605-C-${Kc}，成交价 ${p} 元/吨，一共要付多少权利金（元）？`,ans:p*5,w:`${p} 元/吨 × 5 吨 = ${n0(p*5)} 元`,alt:[p,p*10]});
+ const Kp=A-100,pp=ri_(120,230);
+ out.push({t:'盈亏平衡点',g:`买入 1 手 SI2605-P-${Kp}，成交价 ${pp} 元/吨`,q:'到期时期货价格跌到多少（元/吨），这笔交易才开始赚钱？（不计手续费）',ans:Kp-pp,w:`看跌期权：行权价 − 权利金 = ${Kp} − ${pp} = ${Kp-pp} 元/吨`,alt:[Kp+pp,Kp]});
+ const Ks=A+400,st=ri_(40,110),FM=F*5*FMR,OTM=Math.max(0,Ks-F)*5,m1=st*5+FM-OTM/2,m2=st*5+FM/2,mg=Math.max(m1,m2);
+ out.push({t:'卖方保证金',g:`期货价格 ${n0(F)}，期货保证金率 10%；卖出 1 手 SI2605-C-${Ks}，期权结算价 ${st} 元/吨`,q:'按交易所公式，这手卖出期权要占用多少保证金（元）？',ans:Math.round(mg),w:`期货保证金 = ${n0(F)} × 5 × 10% = ${n0(FM)}\n虚值额 = (${Ks} − ${n0(F)}) × 5 = ${n0(OTM)}\n公式一 = 权利金 + 期货保证金 − ½虚值额 = ${st*5} + ${n0(FM)} − ${n0(OTM/2)} = ${n0(m1)}\n公式二 = 权利金 + ½期货保证金 = ${st*5} + ${n0(FM/2)} = ${n0(m2)}\n取较大者：${n0(mg)} 元`,alt:[Math.round(Math.min(m1,m2)),Math.round(FM)]});
+ const K1=A,K2=A+400,a=ri_(190,260),b=ri_(50,110),ml=(a-b)*5;
+ out.push({t:'价差的最大亏损',g:`买入 SI2605-C-${K1} @ ${a}，同时卖出 SI2605-C-${K2} @ ${b}，各 1 手`,q:'这个牛市看涨价差，到期最多亏多少（元，不计手续费）？',ans:ml,w:`净付出 = (${a} − ${b}) × 5 = ${n0(ml)} 元。价格跌到 ${K1} 以下时，两张期权都作废，亏掉全部净权利金。\n（最大盈利 = (${K2-K1} − ${a-b}) × 5 = ${n0((K2-K1-(a-b))*5)} 元）`,alt:[a-b,(K2-K1-(a-b))*5]});
+ const lots=Math.floor(2000/ml);
+ out.push({t:'开几手',g:`账户 100,000 元，规定单笔最大亏损不超过账户的 2%；上一题的价差每手最多亏 ${n0(ml)} 元`,q:'最多能开几手？',ans:lots,w:`风险上限 = 100,000 × 2% = 2,000 元\n2,000 ÷ ${n0(ml)} = ${(2000/ml).toFixed(2)}，向下取整 = ${lots} 手`,alt:[lots+1,lots+2]});
+ const Kx=A-200,Fe=Kx+ri_(3,7)*100,em=Fe*5*FMR;
+ out.push({t:'行权以后',g:`你一直拿着 1 手 SI2605-C-${Kx}，到期日期货结算价 ${n0(Fe)}，期货保证金率 10%`,q:'到期自动行权后，你得到 1 手期货多头。这手期货需要占用多少保证金（元）？',ans:Math.round(em),w:`期货保证金 = ${n0(Fe)} × 5 × 10% = ${n0(em)} 元\n这手期货还有 (${n0(Fe)} − ${Kx}) × 5 = ${n0((Fe-Kx)*5)} 元浮盈，但从现在起它会跟着行情涨跌。账户里没有这么多可用资金，就会被追保。`,alt:[(Fe-Kx)*5,Math.round(Kx*5*FMR)]});
+ return out}
+let cset=[],cci=0,cscore=0;
+function calc(){
+ const box=document.getElementById('calcBox');
+ if(!cset.length)cset=calcGen();
+ if(cci>=cset.length){P.calc=Math.max(P.calc,cscore);save();const ok=cscore>=5;
+  box.innerHTML=`<div class="done"><div class="big disp">${cscore} / 6</div><h3>${ok?'第8关通过':'还差一点'}</h3><p class="lead" style="margin-inline:auto">${ok?'下单前的账会算了。下一关进入实盘模拟。':'需要答对 5 题。换一组数字再练一次。'}</p><div class="row" style="justify-content:center"><button class="btn ghost" id="cAgain">换一组题</button>${ok?'<a class="btn" href="#sim">去第9关</a>':''}</div></div>`;
+  document.getElementById('cAgain').onclick=()=>{cset=[];cci=0;cscore=0;calc()};return}
+ const c=cset[cci];let done=false;
+ box.innerHTML=`${prog(6,cci)}<h3>${c.t}</h3><div class="given">${c.g}</div><div class="q">${c.q}</div>
+  <form id="cForm" class="row" style="margin-top:6px"><input type="number" id="cIn" inputmode="decimal" step="any" placeholder="输入数字" aria-label="答案"><button class="btn" type="submit">提交</button></form>
+  <div class="fb" id="cfb"></div><div class="row"><button class="btn" id="cNext" disabled>下一题</button></div>`;
+ document.getElementById('cForm').onsubmit=e=>{e.preventDefault();if(done)return;const v=parseFloat(document.getElementById('cIn').value);if(isNaN(v))return;done=true;
+  const ok=Math.abs(v-c.ans)<=Math.max(1,Math.abs(c.ans)*.005);if(ok)cscore++;
+  const fb=document.getElementById('cfb');fb.innerHTML=`<b class="${ok?'up':'dn'}">${ok?'算对了！':'正确答案：'+n0(c.ans)}</b><div class="work">${c.w}</div>`;fb.classList.add('on');document.getElementById('cNext').disabled=false};
+ document.getElementById('cNext').onclick=()=>{cci++;calc()};
+ document.getElementById('cIn').focus({preventScroll:true});
+}
+
+/* ---------- 第9关：实盘模拟 ---------- */
+const MU=5,FMR=.10,FEE=2,ACC0=100000,DAYS=30;
+const ivK=(K,F,iv)=>{const m=Math.log(K/F);return iv*(1+20*m*m)};
+function quote(c,K,F,T,iv){const mid=bs(c,F,K,T,ivK(K,F,iv)),hs=Math.max(1,Math.round(mid*.03+1));return{mid,bid:Math.max(0,Math.round(mid)-hs),ask:Math.round(mid)+hs,hs}}
+const legName=g=>`${g.q>0?'买':'卖'} ${Math.abs(g.q)} 手 ${g.c==='C'?'看涨':'看跌'} ${g.K}`;
+function simMargin(legs,F,T,iv){return legs.reduce((a,g)=>{if(g.q>=0)return a;const m=quote(g.c,g.K,F,T,iv).mid,FM=F*MU*FMR,otm=Math.max(0,g.c==='C'?g.K-F:F-g.K)*MU;return a+(-g.q)*Math.max(m*MU+FM-otm/2,m*MU+FM/2)},0)}
+const simMid=(legs,F,T,iv)=>legs.reduce((a,g)=>a+g.q*quote(g.c,g.K,F,T,iv).mid*MU,0);
+const simCloseVal=(legs,F,T,iv,x=1)=>legs.reduce((a,g)=>{const q=quote(g.c,g.K,F,T,iv);return a+g.q*(g.q>0?Math.max(0,q.bid-(x-1)*q.hs):q.ask+(x-1)*q.hs)*MU},0)-legs.reduce((a,g)=>a+Math.abs(g.q)*FEE,0);
+const entryCash=legs=>-legs.reduce((a,g)=>a+g.q*g.px*MU+Math.abs(g.q)*FEE,0);
+function simRisk(legs,F0){const ec=entryCash(legs),f=x=>ec+legs.reduce((a,g)=>a+g.q*Math.max(0,g.c==='C'?x-g.K:g.K-x)*MU,0);let m=0;const lo=F0*.75,hi=F0*1.25;for(let x=lo;x<=hi;x+=10)m=Math.min(m,f(x));
+ return{ml:-m,open:legs.length>0&&(f(lo)<f(lo+50)-1||f(hi)<f(hi-50)-1),f}}
+function plotPnl(svg,F0,f,fNow,mark){const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const x0=Math.round(F0*.85/100)*100,x1=Math.round(F0*1.15/100)*100,pl=W<420?46:56,pr=12,pt=12,pb=28;
+ const xs=[];for(let x=x0;x<=x1;x+=10)xs.push(x);const ex=xs.map(f),nw=fNow?xs.map(fNow):[];let lo=Math.min(0,...ex,...nw),hi=Math.max(0,...ex,...nw);const pd=(hi-lo)*.1||100;lo-=pd;hi+=pd;
+ const X=x=>pl+(x-x0)/(x1-x0)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb),pts=a=>a.map((v,i)=>`${X(xs[i]).toFixed(1)},${Y(v).toFixed(1)}`).join(' '),z=Y(0),u=Math.random().toString(36).slice(2,7);
+ const area=`M${X(x0)},${z} L${pts(ex).replace(/ /g,' L')} L${X(x1)},${z}Z`;let g='';const step=W<420?600:300;
+ for(let x=Math.ceil(x0/step)*step;x<=x1;x+=step)g+=`<line x1="${X(x)}" x2="${X(x)}" y1="${pt}" y2="${H-pb}" stroke="var(--line)"/><text x="${X(x)}" y="${H-9}" text-anchor="middle" font-size="12" fill="var(--mute)">${x.toLocaleString('zh-CN')}</text>`;
+ niceTicks(lo,hi).forEach(v=>g+=`<text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toLocaleString('zh-CN')}</text>`);
+ let h=`<defs><clipPath id="a${u}"><rect width="${W}" height="${z}"/></clipPath><clipPath id="b${u}"><rect y="${z}" width="${W}" height="${H}"/></clipPath></defs>${g}<path d="${area}" fill="var(--upbg)" clip-path="url(#a${u})"/><path d="${area}" fill="var(--dnbg)" clip-path="url(#b${u})"/><line x1="${pl}" x2="${W-pr}" y1="${z}" y2="${z}" stroke="var(--mute)"/><line x1="${X(F0)}" x2="${X(F0)}" y1="${pt}" y2="${H-pb}" stroke="var(--mute)" stroke-dasharray="3 4"/><polyline points="${pts(ex)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+ if(fNow)h+=`<polyline points="${pts(nw)}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+ if(mark!==undefined&&fNow)h+=`<circle cx="${X(mark)}" cy="${Y(fNow(mark))}" r="6" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/>`;
+ svg.innerHTML=h};if(svg._ro)svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);draw()}
+const LIM=.04;
+let SIM=null;
+const tp=(r,d)=>Math.max(0,(DAYS-d)/365);
+function simNew(mode){SIM={mode:mode||'sc',i:0,n:3,list:shuf([...shuf(SC).slice(0,2),genScene()]),eq:ACC0,res:[]};simRound()}
+/* 生成一轮：情景（概率结局）或历史回放（真实收盘价） */
+function simSetup(){
+ const r={day:0,pos:[],tk:[],otype:'mkt',cash:SIM.eq,eq0:SIM.eq,plan:null,flags:{},log:[],unfilled:[],alertStop:-1,done:false};
+ if(SIM.mode==='replay'){const H=HIST.rows,i0=60+Math.floor(Math.random()*(H.length-91)),cl=H.map(x=>x.c);
+  const hv=j=>{const a=[];for(let k=j-19;k<=j;k++)a.push(Math.log(cl[k]/cl[k-1]));const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1)*252)};
+  r.F=cl.slice(i0,i0+DAYS+1);r.h=cl.slice(i0-39,i0+1);r.dates=H.slice(i0,i0+DAYS+1).map(x=>x.d);
+  r.iv=r.F.map((_,k)=>Math.min(.6,Math.max(.12,hv(i0+k)*1.1)));r.hv=hv(i0);
+  const past=[];for(let k=Math.max(21,i0-250);k<=i0;k++)past.push(hv(k));r.pc=Math.round(past.filter(x=>x<=r.hv).length/past.length*100);
+  r.lim=r.F.map((x,k)=>k&&Math.abs(x/r.F[k-1]-1)>=.039?Math.sign(x-r.F[k-1]):0);
+  r.title='历史回放 · '+r.dates[0];r.news=`真实的工业硅主力连续合约收盘价，起点是 <b>${esc(r.dates[0])}</b>。你只能看到这一天为止的走势；期权按当时的 20 日实际波动率 × 1.1 定价。`;r.base=null}
+ else{const base=SIM.list[SIM.i],f=1+(Math.random()-.5)*.2;let u=Math.random(),k=0;while(k<base.out.length-1&&u>base.out[k].p){u-=base.out[k].p;k++}
+  const oc=base.out[k],F0=Math.round(S0*(1+(Math.random()-.5)*.04)/5)*5,d=oc.d*(1+(Math.random()-.5)*.2)+rn()*.6,F20=F0*(1+d/100),iv0=base.iv0*f,iv1=Math.max(.08,oc.iv*f+rn()*.015);
+  const F=[F0],iv=[iv0],lim=[0];const gapDay=Math.random()<.4?3+Math.floor(Math.random()*15):-1,gap=(Math.random()<.65?Math.sign(d||1):-Math.sign(d||1))*(.025+Math.random()*.02);
+  for(let t=1;t<=DAYS;t++){const prev=F[t-1];let x;
+   if(t<=20){const rem=20-t+1;x=prev+(F20-prev)/rem+rn()*F0*.007*Math.sqrt((20-t)/20+.05)}else x=prev*Math.exp(iv1/Math.sqrt(252)*rn());
+   if(t===gapDay)x=prev*(1+gap);
+   let ch=x/prev-1,l=0;if(Math.abs(ch)>LIM){ch=Math.sign(ch)*LIM;l=Math.sign(ch)}
+   F.push(Math.round(prev*(1+ch)/5)*5);lim.push(l);iv.push(Math.max(.08,(t<=20?iv0+(iv1-iv0)*t/20:iv1)+(t===gapDay?.04:0)))}
+  Object.assign(r,{base,oc,F,iv,lim,gapDay,hv:base.hv*(1+(Math.random()-.5)*.2),pc:Math.min(99,Math.max(1,Math.round(base.pc+(f-1)*150))),h:hist(base.sh).map(x=>x*F0/100),title:base.t,news:base.news})}
+ return r}
+const st_=r=>{const d=r.day,F=r.F[d],T=tp(r,d),iv=r.iv[d];const mid=simMid(r.pos,F,T,iv),cv=simCloseVal(r.pos,F,T,iv,r.lim[d]?3:1),eq=r.cash+mid,mg=simMargin(r.pos,F,T,iv);return{F,T,iv,mid,cv,eq,mg,pnl:r.cash+cv-r.eq0,risk:eq>0?mg/eq:9}};
+function posAdd(r,c,K,q,px){const p=r.pos.find(g=>g.c===c&&g.K===K);r.cash-=q*px*MU+Math.abs(q)*FEE;
+ if(!p){r.pos.push({c,K,q,avg:px});return}
+ if(Math.sign(p.q)===Math.sign(q)){p.avg=(p.avg*p.q+px*q)/(p.q+q);p.q+=q}else{p.q+=q;if(Math.sign(p.q)===Math.sign(q))p.avg=px}
+ r.pos=r.pos.filter(g=>g.q!==0)}
+function posRisk(r){const F=r.F[r.day],T=tp(r,r.day),iv=r.iv[r.day],now=simMid(r.pos,F,T,iv),f=x=>r.pos.reduce((a,g)=>a+g.q*Math.max(0,g.c==='C'?x-g.K:g.K-x)*MU,0)-now;let m=0;const lo=F*.75,hi=F*1.25;for(let x=lo;x<=hi;x+=10)m=Math.min(m,f(x));
+ return{ml:-m,open:r.pos.length>0&&(f(lo)<f(lo+50)-1||f(hi)<f(hi-50)-1)}}
+function simRound(){
+ const box=document.getElementById('simBox');
+ if(!SIM)return simIntro();
+ if(SIM.i>=SIM.n)return simSummary();
+ if(!SIM.r)SIM.r=simSetup();
+ const r=SIM.r;
+ box.innerHTML=`${prog(SIM.n,SIM.i)}<div class="ch sim"><div class="panel"><span class="tag">第 ${SIM.i+1} / ${SIM.n} 轮 · ${esc(r.title)}</span><div class="news">${r.news}</div>
+  <div class="fig" style="margin-top:12px;min-height:240px"><svg id="sFig"></svg></div>
+  <div class="ivs"><div>隐含波动率 IV<b id="sIv"></b></div><div>开局时 20 日 HV<b>${pct(r.hv)}</b></div><div>HV 一年百分位<b>第 ${r.pc}</b></div></div>
+  <div class="kv" id="sAcc"></div><div class="days" id="sDays"></div><div id="sLog"></div></div>
+ <div class="panel" id="sRight"></div></div>`;
+ simDraw();
+}
+function simDraw(){const r=SIM.r,st=st_(r);
+ chart(document.getElementById('sFig'),r.h,r.day?r.F.slice(0,r.day+1):null,40+DAYS);
+ document.getElementById('sIv').textContent=r.day?pct(r.iv[0])+' → '+pct(st.iv):pct(st.iv);
+ document.getElementById('sAcc').innerHTML=`<div>第 ${r.day} 天 · 还剩 ${DAYS-r.day} 天到期<b>${r.dates?esc(r.dates[r.day])+' · ':''}期货 ${n0(st.F)}${r.lim[r.day]?(r.lim[r.day]>0?' 涨停':' 跌停'):''}</b></div><div>账户权益<b>${n0(st.eq)} 元</b></div><div>现在全部平仓的盈亏<b class="${cls(st.pnl)}">${fmt(st.pnl)} 元</b></div><div>保证金 / 风险度<b class="${st.risk>.8?'up':''}">${n0(st.mg)} · ${(st.risk*100).toFixed(0)}%</b></div>`;
+ document.getElementById('sDays').innerHTML=Array.from({length:DAYS},(_,i)=>`<i class="${r.day>i?'ok':''}"></i>`).join('');
+ document.getElementById('sLog').innerHTML=r.log.slice(-6).reverse().map(x=>`<div class="alert ${x.k}">${x.t}</div>`).join('');
+ if(r.done)return simDone();
+ simPanel()}
+function simPanel(){
+ const r=SIM.r,st=st_(r),A=Math.round(st.F/100)*100,Ks=[];for(let k=A-600;k<=A+600;k+=100)Ks.push(k);
+ const el=document.getElementById('sRight'),lim=r.lim[r.day];
+ const chain=`<b>T 型报价</b> <span class="note">· 第 ${r.day} 天 · 还剩 ${DAYS-r.day} 天 · 点<b class="up">卖价</b>=买入，点<b class="dn">买价</b>=卖出${lim?' · <b class="up">期货封板，期权流动性很差，价差扩大</b>':''}</span>
+  <div class="scroll" style="margin-top:6px"><table class="chain"><thead><tr><th>看涨 买价</th><th>看涨 卖价</th><th>行权价</th><th>看跌 买价</th><th>看跌 卖价</th></tr></thead><tbody>${Ks.map(K=>{const c=quote('C',K,st.F,st.T,st.iv),p=quote('P',K,st.F,st.T,st.iv),w=lim?2:0;const cb=Math.max(0,c.bid-w*c.hs),ca=c.ask+w*c.hs,pb=Math.max(0,p.bid-w*p.hs),pa=p.ask+w*p.hs;
+   return `<tr class="${K===A?'atm':''} ${K<st.F?'itmc':''} ${K>st.F?'itmp':''}"><td class="cc"><button class="qb bid" data-a="C,${K},-1">${cb}</button></td><td class="cc"><button class="qb ask" data-a="C,${K},1">${ca}</button></td><td class="k">${K}</td><td class="pp"><button class="qb bid" data-a="P,${K},-1">${pb}</button></td><td class="pp"><button class="qb ask" data-a="P,${K},1">${pa}</button></td></tr>`}).join('')}</tbody></table></div>`;
+ const tk=r.tk.length?`<div style="margin-top:10px"><b>待下单</b>${r.tk.map((g,i)=>`<div class="legrow"><b class="${g.q>0?'up':'dn'}">${legName(g)}</b><button class="sm" data-t="${i}" data-d="-1" aria-label="减一手">−</button><button class="sm" data-t="${i}" data-d="1" aria-label="加一手">＋</button><button class="sm" data-t="${i}" data-d="x" aria-label="删除">✕</button></div>`).join('')}
+   <div class="ot"><label><input type="radio" name="ot" value="mkt" ${r.otype==='mkt'?'checked':''}> 对价成交：立刻成交，付全部买卖价差</label><label><input type="radio" name="ot" value="mid" ${r.otype==='mid'?'checked':''}> 挂中间价：省一半价差，但可能有腿成交不了</label></div>
+   ${r.tk.some(g=>g.q<0)&&r.tk.some(g=>g.q>0)?'<p class="note">价差下单会按列表顺序执行。<b>买入腿放在前面</b>，可以避免卖出腿先成交、出现短暂的裸卖。</p>':''}
+   <div id="sPrev"></div></div>`:'';
+ const plan=r.plan?`<p class="note" style="margin-top:10px">计划：亏损 ${n0(r.plan.stop)} 元止损${r.plan.take?'，盈利 '+n0(r.plan.take)+' 元止盈':''}。计划下单后就锁定了。</p>`:`<div class="plan"><label>止损：亏损达到 <input type="number" id="sStop" min="0" step="100" placeholder="必填"> 元就全部平仓</label><label>止盈（可选）：盈利达到 <input type="number" id="sTake" min="0" step="100"> 元</label></div>`;
+ const pos=r.pos.length?`<div style="margin-top:12px"><b>持仓</b><div class="scroll"><table class="ptab"><thead><tr><th>合约</th><th>均价</th><th>中间价</th><th>平仓可成交</th><th>浮动盈亏</th><th></th></tr></thead><tbody>${r.pos.map((g,i)=>{const q=quote(g.c,g.K,st.F,st.T,st.iv),w=lim?2:0,cp=g.q>0?Math.max(0,q.bid-w*q.hs):q.ask+w*q.hs;return `<tr><td class="${g.q>0?'up':'dn'}">${legName(g)}</td><td>${Math.round(g.avg)}</td><td>${Math.round(q.mid)}</td><td>${cp}</td><td class="${cls(g.q*(cp-g.avg))}">${fmt(g.q*(cp-g.avg)*MU)}</td><td style="white-space:nowrap"><button class="sm" data-c1="${i}">平 1 手</button> <button class="sm" data-ca="${i}">全平</button></td></tr>`}).join('')}</tbody></table></div></div>`:'';
+ const exp=r.day>=DAYS-1;
+ el.innerHTML=`${chain}${tk}${plan}${pos}
+  ${r.unfilled.length?`<div class="alert bad">挂单没成交：${r.unfilled.map(legName).join('、')}。<div class="row" style="margin-top:6px"><button class="btn" id="sChase">按对价补单</button><button class="btn ghost" id="sDrop">放弃这些腿</button></div></div>`:''}
+  <div class="row">${r.tk.length?'<button class="btn" id="sOrder">提交订单</button>':''}
+   ${r.pos.length||r.day?`<button class="btn ghost" id="sD1">${exp?'进入到期日':'下一天'}</button>${exp?'':'<button class="btn ghost" id="sD5">快进 5 天</button>'}`:''}
+   ${r.pos.length?'<button class="btn ghost" id="sAll">全部平仓</button>':''}
+   ${!r.pos.length&&r.day?'<button class="btn" id="sEnd">结束本轮</button>':''}${!r.pos.length&&!r.day&&!r.tk.length?'<button class="btn ghost" id="sSkip">这一轮不做</button>':''}</div>
+  <p class="note">快进遇到止损、止盈、跳空、涨跌停、风险度过高或到期周时，会自动停下来。</p>`;
+ el.querySelectorAll('.qb').forEach(b=>b.onclick=()=>{const [c,K,q]=b.dataset.a.split(',');const ex=r.tk.find(g=>g.c===c&&g.K===+K&&Math.sign(g.q)===+q);if(ex)ex.q+= +q;else if(r.tk.length<4)r.tk.push({c,K:+K,q:+q});simPanel()});
+ el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const g=r.tk[+b.dataset.t];if(b.dataset.d==='x')g.q=0;else{const s=Math.sign(g.q);g.q=s*Math.max(1,Math.min(20,Math.abs(g.q)+ +b.dataset.d))}r.tk=r.tk.filter(g=>g.q);simPanel()});
+ el.querySelectorAll('input[name=ot]').forEach(x=>x.onchange=()=>{r.otype=x.value;simPreview()});
+ el.querySelectorAll('[data-c1],[data-ca]').forEach(b=>b.onclick=()=>{const g=r.pos[+(b.dataset.c1??b.dataset.ca)],n=b.dataset.c1!==undefined?Math.sign(g.q):g.q;simTrade([{c:g.c,K:g.K,q:-n}],'mkt',true)});
+ const on=(id,f)=>{const x=document.getElementById(id);if(x)x.onclick=f};
+ on('sOrder',simOrder);on('sD1',()=>simAdvance(1));on('sD5',()=>simAdvance(5));on('sAll',()=>simTrade(r.pos.map(g=>({c:g.c,K:g.K,q:-g.q})),'mkt',true));
+ on('sEnd',()=>{r.done=true;simDraw()});on('sSkip',()=>{r.skip=true;r.done=true;simDraw()});
+ on('sChase',()=>{const u=r.unfilled;r.unfilled=[];simTrade(u,'mkt',false)});on('sDrop',()=>{r.unfilled=[];r.log.push({k:'',t:`第 ${r.day} 天：放弃了没成交的腿。检查一下现在的持仓是不是你想要的结构。`});simDraw()});
+ ['sStop','sTake'].forEach(id=>{const x=document.getElementById(id);if(x)x.oninput=simPreview});
+ simPreview();
+}
+function simPreview(){const r=SIM.r,el=document.getElementById('sPrev');if(!el)return;
+ const st=st_(r),sim={...r,pos:r.pos.map(g=>({...g})),cash:r.cash};r.tk.forEach(g=>{const q=quote(g.c,g.K,st.F,st.T,st.iv),px=r.otype==='mid'?Math.round(q.mid):(g.q>0?q.ask:q.bid);posAdd(sim,g.c,g.K,g.q,px)});
+ const rk=posRisk(sim),mg=simMargin(sim.pos,st.F,st.T,st.iv),eq=st.eq,cash=sim.cash-r.cash;
+ const stop=r.plan?r.plan.stop:+(document.getElementById('sStop')||{}).value||0;
+ const c1=!rk.open&&rk.ml<=eq*.02,c2=mg<=eq*.3,c3=stop>0&&stop<=eq*.02;
+ el.innerHTML=`<div class="kv"><div>这笔订单${cash<0?'付出':'收入'}（含手续费）<b class="${cls(cash)}">${n0(Math.abs(cash))} 元</b></div><div>下单后保证金<b>${n0(mg)} 元</b></div><div>下单后最大亏损<b class="${rk.open?'up':''}">${rk.open?'无上限':n0(rk.ml)+' 元'}</b></div><div>占权益<b>${rk.open?'—':(rk.ml/eq*100).toFixed(1)+'%'}</b></div></div>
+  <div class="fig" style="min-height:190px;margin-top:8px"><svg id="sPay"></svg></div><div class="legend"><span><i></i>到期盈亏</span><span><i class="d"></i>现在的盈亏</span></div>
+  <ul class="chk"><li class="${c1?'y':'n'}">① 最大亏损 ≤ 权益 2%（${n0(eq*.02)} 元），且风险有上限</li><li class="${c2?'y':'n'}">② 保证金 ≤ 权益 30%（${n0(eq*.3)} 元）</li><li class="${c3?'y':'n'}">③ 止损已写好，且不超过 ${n0(eq*.02)} 元</li></ul>`;
+ const now=simMid(sim.pos,st.F,st.T,st.iv)+sim.cash-r.eq0;
+ plotPnl(document.getElementById('sPay'),st.F,x=>sim.cash-r.eq0+sim.pos.reduce((a,g)=>a+g.q*Math.max(0,g.c==='C'?x-g.K:g.K-x)*MU,0),x=>sim.cash-r.eq0+simMid(sim.pos,x,st.T,st.iv),st.F)}
+function simOrder(){const r=SIM.r;
+ if(!r.plan){const stop=+(document.getElementById('sStop')||{}).value||0,take=+(document.getElementById('sTake')||{}).value||0;r.plan={stop,take};if(!(stop>0&&stop<=r.eq0*.02))r.flags.noPlan=true}
+ const legs=r.tk;r.tk=[];simTrade(legs,r.otype,false)}
+function simTrade(legs,otype,closing){const r=SIM.r,st=st_(r),lim=r.lim[r.day];const filled=[],miss=[];
+ legs.forEach(g=>{const q=quote(g.c,g.K,st.F,st.T,st.iv),w=lim?2:0;let px,ok=true;
+  if(otype==='mid'){px=Math.round(q.mid);ok=Math.random()<(lim?.15:q.mid<15?.35:.6)}else px=g.q>0?q.ask+w*q.hs:Math.max(0,q.bid-w*q.hs);
+  if(ok){posAdd(r,g.c,g.K,g.q,px);filled.push({...g,px})}else miss.push(g)});
+ r.unfilled=miss;
+ if(filled.length)r.log.push({k:'',t:`第 ${r.day} 天：成交 ${filled.map(g=>legName(g)+' @'+g.px).join('，')}${miss.length?`；<b>没成交</b> ${miss.map(legName).join('，')}`:''}`});
+ else if(miss.length)r.log.push({k:'bad',t:`第 ${r.day} 天：挂单全部没成交。`});
+ if(!closing&&filled.length){const rk=posRisk(r),s=st_(r);if(rk.open||rk.ml>s.eq*.02)r.flags.c1=true;if(s.mg>s.eq*.3)r.flags.c2=true;
+  const naked=r.pos.some(g=>g.q<0)&&rk.open&&miss.some(g=>g.q>0);if(naked)r.log.push({k:'bad',t:'注意：卖出腿成交了，保护用的买入腿还没成交，你现在是<b>裸卖</b>。'})}
+ if(!r.pos.length&&r.alertStop>=0)r.alertStop=-1;
+ simDraw()}
+function simAdvance(n){const r=SIM.r;
+ for(let k=0;k<n;k++){
+  if(r.alertStop===r.day&&r.pos.length)r.flags.ignoredStop=true;
+  r.day++;const st=st_(r),chg=r.F[r.day]/r.F[r.day-1]-1;let stop=false;
+  if(st.risk>1&&r.pos.length){simForce();return}
+  if(r.lim[r.day]){r.log.push({k:'bad',t:`第 ${r.day} 天：期货${r.lim[r.day]>0?'涨停':'跌停'}（${(chg*100).toFixed(1)}%）。期权买卖价差扩大到平时的 5 倍，挂单很难成交。`});stop=true}
+  else if(Math.abs(chg)>.02){r.log.push({k:'bad',t:`第 ${r.day} 天：期货${chg>0?'跳涨':'跳跌'} ${(chg*100).toFixed(1)}%。`});stop=true}
+  if(r.pos.length&&r.plan&&st.pnl<=-r.plan.stop){r.alertStop=r.day;r.log.push({k:'bad',t:`第 ${r.day} 天：<b>触发止损</b>（亏损 ${n0(-st.pnl)} 元 ≥ ${n0(r.plan.stop)} 元）。按计划应该今天全部平仓。`});stop=true}
+  else if(r.pos.length&&r.plan&&r.plan.take&&st.pnl>=r.plan.take){r.log.push({k:'good',t:`第 ${r.day} 天：达到止盈目标 ${n0(r.plan.take)} 元。`});stop=true}
+  if(r.pos.length&&st.risk>.8){r.log.push({k:'bad',t:`第 ${r.day} 天：风险度 ${(st.risk*100).toFixed(0)}%，接近强平线。`});stop=true}
+  if(r.day===DAYS-5){r.log.push({k:'bad',t:'进入到期周：还剩 5 个交易日。实值期权要在到期前平仓，否则会自动行权变成期货持仓。'});stop=true}
+  if(r.day>=DAYS){simExpire();return}
+  if(stop)break}
+ simDraw()}
+function simForce(){const r=SIM.r,st=st_(r);r.cash+=simCloseVal(r.pos,st.F,st.T,st.iv,3);r.pos=[];r.flags.forced=true;r.log.push({k:'bad',t:`第 ${r.day} 天：风险度超过 100%，<b>被强行平仓</b>，按 3 倍买卖价差成交。`});r.done=true;simDraw()}
+function simExpire(){const r=SIM.r,F=r.F[DAYS];r.exp=[];
+ r.pos.forEach(g=>{const iv=Math.max(0,g.c==='C'?F-g.K:g.K-F);if(iv>0){r.flags.itm=true;r.cash+=g.q*iv*MU-Math.abs(g.q)*FEE;r.exp.push(g.q>0?`${legName(g)}：到期实值 ${iv} 元/吨，<b>自动行权</b>，变成 ${Math.abs(g.q)} 手开仓价 ${g.K} 的期货${g.c==='C'?'多头':'空头'}，需要约 ${n0(F*MU*FMR*Math.abs(g.q))} 元期货保证金。这里按到期价立即平掉期货结算。`:`${legName(g)}：到期实值，<b>被行权指派</b>，你被动得到 ${Math.abs(g.q)} 手期货${g.c==='C'?'空头':'多头'}。`)}});
+ r.pos=[];r.done=true;simDraw()}
+function simDone(){
+ const r=SIM.r,el=document.getElementById('sRight'),pnl=r.cash-r.eq0;
+ const f=r.flags,chk=r.skip?[1,1,1,1,1]:[!f.c1,!f.c2,!f.noPlan,!f.ignoredStop&&!f.forced,!f.itm].map(Boolean);
+ const sc=r.skip?4:chk.filter(Boolean).length;
+ if(!r.saved){r.saved=1;SIM.eq=r.cash;SIM.res.push({t:r.title,pnl,sc,forced:!!f.forced,skip:!!r.skip})}
+ const good=['开仓和调整后，最大亏损都不超过 2%，风险有上限','保证金占用一直不超过 30%','开仓前写好了止损','触发止损当天就平仓，没被强平','没有把实值期权留到到期'],bad=['有一次下单后最大亏损超过 2%，或者风险没有上限','有一次下单后保证金超过权益的 30%','没写止损，或者止损额超过 2%',f.forced?'被强行平仓':'触发止损后没有当天平仓','把实值期权留到了到期，被自动行权或指派'];
+ el.innerHTML=`<b>本轮结果</b>${r.skip?'<p>这轮你选择不做，得 4 分。</p>':''}
+  <div class="two"><div><small>盈亏（含手续费和买卖价差）</small><div class="res ${cls(pnl)}">${fmt(pnl)}</div><small>元 · 权益 ${n0(SIM.eq)}</small></div><div><small>纪律分</small><div class="disp" style="font-size:40px;color:var(--gold)">${sc} / 5</div></div></div>
+  ${(r.exp||[]).map(n=>`<p>${n}</p>`).join('')}
+  ${r.skip?'':`<ul class="chk">${chk.map((c,i)=>`<li class="${c?'y':'n'}">${c?good[i]:bad[i]}</li>`).join('')}</ul>`}
+  <p><b>这轮的行情：</b>${r.base?`${r.oc.t}（概率 ${Math.round(r.oc.p*100)}%）。${r.base.les}`:`${esc(r.dates[0])} 到 ${esc(r.dates[DAYS])}，期货从 ${n0(r.F[0])} 走到 ${n0(r.F[DAYS])}（${fmt((r.F[DAYS]/r.F[0]-1)*100)}%）。`}</p>${simScene(r)}
+  <div class="row"><button class="btn" id="sNx">${SIM.i<SIM.n-1?'下一轮':'查看成绩'}</button></div>`;
+ document.getElementById('sNx').onclick=()=>{SIM.i++;SIM.r=null;simRound();scrollTo({top:0,behavior:'smooth'})}}
+function simScene(r){let T,txt;
+ if(r.base){T=truthOf(r.base);txt='开局时盘面的正确解读'}
+ else{const m=(r.F[DAYS]/r.F[0]-1)*100,lr=[];for(let k=1;k<=DAYS;k++)lr.push(Math.log(r.F[k]/r.F[k-1]));const mu=lr.reduce((a,b)=>a+b,0)/lr.length,rv=Math.sqrt(lr.reduce((a,b)=>a+(b-mu)**2,0)/(lr.length-1)*252);
+  T={dir:m>2?'up':m<-2?'down':'flat',mag:Math.abs(m)>7?'big':Math.abs(m)>3?'mild':'small',iv:r.iv[0]>rv*1.15?'rich':'cheap'};if(T.dir==='flat'&&T.mag==='mild')T.mag='small';
+  txt=`事后看，这 30 天的真实场景（涨跌 ${fmt(m)}%，实际波动 ${pct(rv)}，开局 IV ${pct(r.iv[0])}）`}
+ return `<div class="alert" style="background:var(--bg)"><b>${txt}：</b>${sceneTxt(T)}，决策表上对应<b>${sceneCells(T).map(x=>BY[x].n).join('、')}</b>。拿它和你开局时的判断对照一下。</div>`}
+function simSummary(){
+ const box=document.getElementById('simBox'),tot=SIM.res.reduce((a,b)=>a+b.sc,0),pl=SIM.eq-ACC0,forced=SIM.res.some(x=>x.forced),traded=SIM.res.filter(x=>!x.skip).length,ok=SIM.mode==='sc'&&!forced&&tot>=12&&traded>=2;
+ if(SIM.mode==='sc'){P.sim=Math.max(P.sim,tot);if(ok)P.simPass=true;save()}
+ box.innerHTML=`<div class="card done" style="max-width:820px"><div class="big disp">${SIM.mode==='replay'?'回放结束':ok?'第9关通过':'还没通过'}</div><h3>纪律分 ${tot} / ${SIM.n*5} · 盈亏 <span class="${cls(pl)}">${fmt(pl)}</span> 元</h3>
+  <table class="rkt" style="margin:16px 0"><thead><tr><th>行情</th><th>盈亏</th><th>纪律分</th></tr></thead><tbody>${SIM.res.map(x=>`<tr><td>${esc(x.t)}${x.forced?' · 强平':x.skip?' · 观望':''}</td><td class="${cls(x.pnl)}">${fmt(x.pnl)}</td><td>${x.sc} / 5</td></tr>`).join('')}</tbody></table>
+  <p class="lead" style="margin-inline:auto">${SIM.mode==='replay'?'历史回放是练习，不计入通关。真实行情不会照着剧本走，看看你的纪律有没有变形。':ok?'纪律过关。实盘里赚不赚钱有运气成分，但守不守纪律完全取决于你自己。':forced?'被强平一次就不能通过：真实账户里，强平往往是最大的一笔亏损。':traded<2?'3 轮里至少要真正交易 2 轮。':'需要 12 分以上。看看是哪一项纪律丢了分。'}</p>
+  <div class="row" style="justify-content:center"><button class="btn ghost" id="sAgain">回到开始</button>${ok?'<a class="btn" href="#exam">去毕业考试</a>':''}</div></div>`;
+ document.getElementById('sAgain').onclick=()=>{SIM=null;simRound()}}
+
+/* ---------- 历史回放：导入数据 ---------- */
+let HIST=null;try{HIST=JSON.parse(localStorage.getItem('optgame_hist')||'null')}catch(e){}
+function parseCSV(t){const lines=t.trim().split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)return null;const sp=lines[0].includes('\t')?'\t':',';const hd=lines[0].split(sp).map(x=>x.trim().toLowerCase().replace(/"/g,''));
+ const di=hd.findIndex(x=>/^(date|日期|trade_date|交易日期)$/.test(x)),ci=hd.findIndex(x=>/^(close|收盘|收盘价)$/.test(x));if(di<0||ci<0)return null;
+ const rows=lines.slice(1).map(l=>{const a=l.split(sp).map(x=>x.trim().replace(/"/g,''));return{d:a[di],c:parseFloat(a[ci])}}).filter(x=>x.d&&x.c>0).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+ return rows.length>=100?{rows}:null}
+function simIntro(){const box=document.getElementById('simBox');
+ box.innerHTML=`<div class="card" style="max-width:none"><h3>实盘模拟怎么玩</h3><ol style="padding-left:1.2em;margin:0"><li>读新闻和数据，想好方向和波动率，<b>先写止损</b>。</li><li>在 <b>T 型报价</b>上点价格加入订单：点<b class="up">卖价</b>是买入，点<b class="dn">买价</b>是卖出。选择<b>对价成交</b>（马上成交，付全部价差）或<b>挂中间价</b>（省钱，但可能成交不了）。</li><li>每天推进一次，也可以快进 5 天；遇到止损、跳空、涨跌停、到期周会自动停下。持仓中可以<b>平 1 手、全平某条腿、加腿调整</b>。</li><li>到期日还拿着的实值期权会<b>自动行权</b>变成期货持仓。</li></ol>
+  <p><b>每轮 5 项纪律</b>：① 每次下单后最大亏损 ≤ 权益 2%，且风险有上限；② 保证金 ≤ 权益 30%；③ 开仓前写好止损（≤ 2%）；④ 触发止损当天全部平仓，不被强平；⑤ 不把实值期权留到到期。3 轮共 15 分，<b>不被强平、12 分以上、至少交易 2 轮</b>才算通过。</p>
+  <div class="row"><button class="btn" id="sGo">开始情景模拟（计入通关）</button></div></div>
+  <div class="card" style="max-width:none;margin-top:16px"><h3>历史回放（练习，不计入通关）</h3><p>导入工业硅期货的真实日线，从历史上随机挑一天开局，后面 30 个交易日按真实收盘价走。期权没有历史报价，按当时的 20 日实际波动率 × 1.1 定价。</p>
+  <p class="note">需要一个 CSV 文件，至少包含日期列（date / 日期）和收盘价列（close / 收盘价），不少于 100 行。可以用 AKShare 导出主力连续合约，例如：<br><code>import akshare as ak; ak.futures_zh_daily_sina(symbol="SI0").to_csv("si.csv", index=False)</code><br>主力连续合约在换月时可能出现价格跳空，回放时会当成一次跳空来处理。</p>
+  <div class="row"><input type="file" id="hFile" accept=".csv,.txt"><span class="note" id="hInfo">${HIST?`已导入 ${HIST.rows.length} 天：${esc(HIST.rows[0].d)} 到 ${esc(HIST.rows[HIST.rows.length-1].d)}`:'还没有导入数据'}</span></div>
+  <details style="margin-top:8px"><summary style="cursor:pointer;min-height:36px">或者直接粘贴 CSV 文本</summary><textarea id="hTxt" rows="6" style="width:100%;font:14px monospace;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px" placeholder="date,open,high,low,close&#10;2024-01-02,15000,15100,14900,15050"></textarea><button class="btn ghost" id="hPaste">导入粘贴的数据</button></details>
+  <div class="row"><button class="btn" id="hGo" ${HIST?'':'disabled'}>开始历史回放（3 轮）</button></div></div>`;
+ document.getElementById('sGo').onclick=()=>simNew('sc');
+ const load=t=>{const h=parseCSV(t);if(!h){document.getElementById('hInfo').textContent='没能识别：需要日期列和收盘价列，至少 100 行。';return}HIST=h;try{localStorage.setItem('optgame_hist',JSON.stringify(h))}catch(e){}simIntro()};
+ document.getElementById('hFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(load)};
+ document.getElementById('hPaste').onclick=()=>load(document.getElementById('hTxt').value);
+ document.getElementById('hGo').onclick=()=>{if(HIST&&HIST.rows.length>=100)simNew('replay')};
+}
+
+/* ---------- 第10关：毕业考试 ---------- */
+const EXQ=[
+ {q:'工业硅期货 8,600。你判断一个月内会涨到 9,000 左右，不太会更高，IV 在一年低位。最合适的是？',o:['牛市看涨价差：买 8,600 看涨、卖 9,000 看涨','卖出跨式','买入看跌期权','卖出看涨期权'],k:0,e:'温和看涨、目标明确、期权便宜：借方的牛市看涨价差成本低，风险有上限，收益正好覆盖到目标位。'},
+ {q:'IV 45%，HV 只有 20%，价格在区间里震荡。你想做卖方，但要求风险有上限。怎么做？',o:['同时做熊市看涨价差和牛市看跌价差（两边都是风险有上限的卖方价差，合起来叫铁鹰）','卖出宽跨式','买入跨式','只卖出看跌期权'],k:0,e:'卖出宽跨式两边风险都没有上限。在它外侧各买一张更虚值的期权做保护，就成了风险有上限的铁鹰。'},
+ {q:'下周公布重大政策，价格横盘，IV 在一年低位。最合适的是？',o:['买入跨式或宽跨式','卖出跨式','卖出看跌期权','什么都不做'],k:0,e:'要变盘但方向不明，期权又便宜：做波动率的买方。'},
+ {q:'政策昨晚公布，IV 正从 50% 往 25% 回落。你手上有买入跨式，价格没怎么动。应该？',o:['尽快平仓或减仓，IV 和时间都在吃你的钱','继续拿着等价格动起来','再加仓摊低成本'],k:0,e:'事件落地后，买入跨式同时被波动率回落和时间损耗两头挤压，等下去大概率继续亏。'},
+ {q:'你买的看涨期权已经深度实值，离到期还有 3 天。怎么了结最好？',o:['直接卖出平仓','到期让它自动行权','提前申请行权'],k:0,e:'平仓能把剩下的时间价值一起卖掉，也不会变成需要交保证金的期货持仓。'},
+ {q:'你卖出的看跌期权，价格跌破行权价，亏损已经达到止损线。应该？',o:['马上按计划平仓','加仓摊低成本','等反弹再说','申请行权'],k:0,e:'卖方的亏损会加速扩大，止损线就是为这一刻设的。'},
+ {q:'看涨，想花最少的钱。买行权价比现价高 15% 的深度虚值看涨期权，好不好？',o:['不好：涨到那里的概率很低，买卖价差占比又大，优先选平值或轻度虚值','好：最便宜，涨起来赚得最多','好：深度虚值不会亏钱'],k:0,e:'便宜不等于划算。深度虚值期权大多数时候会归零。'},
+ {q:'贸易商手里有现货库存，担心价格下跌。用期权保值，最直接的是？',o:['买入看跌期权','卖出看跌期权','买入看涨期权'],k:0,e:'买入看跌期权等于给库存上保险：跌了期权赚钱，涨了只损失权利金，现货的上涨收益还在。'},
+ {q:'你卖出了看涨期权，标的突然连续大涨。风险在哪？',o:['亏损没有上限，保证金也会快速增加，可能被强平','最多亏掉收到的权利金','不会有影响，卖方不怕涨'],k:0,e:'裸卖看涨期权的亏损没有上限，第9关的强平规则就是为这种情况准备的。'},
+ {q:'离到期只剩 2 天，你手上的买入期权还是虚值。最可能发生什么？',o:['时间价值快速归零，期权大概率作废','价值会稳定不变','到期会自动给你差价'],k:0,e:'临近到期，时间损耗最快。虚值期权要在两天里变成实值，几乎要靠奇迹。'}
+];
+const RISKQ=[
+ {q:'10 万元账户，单笔最大亏损上限设为 2%，是多少？',o:['2,000 元','200 元','20,000 元'],k:0,e:'100,000 × 2% = 2,000 元。'},
+ {q:'做卖方时，保证金占用多少比较稳妥？（本游戏的纪律线）',o:['不超过权益的 30%，给追保和波动留余量','用满 100%，资金效率最高','越多越好，权利金收得多'],k:0,e:'保证金会随行情放大，满仓卖方遇到一次跳空就可能被强平。'},
+ {q:'开仓前必须先写好什么？',o:['止损、止盈和到期前怎么处理','只要想好方向就行','先下单，亏了再想'],k:0,e:'计划要在冷静的时候写，而不是在亏损的时候临时想。'},
+ {q:'连续亏损 3 笔之后，正确的做法是？',o:['暂停，复盘，降低仓位','加倍下注把钱赢回来','换一个没做过的品种试试'],k:0,e:'加倍翻本是爆仓最常见的路径。'},
+ {q:'开户要求的 20 笔仿真交易，最该用来做什么？',o:['熟悉下单、组合、平仓、行权和放弃的流程，检验自己能不能守纪律','追求模拟账户收益最高','随便点完凑数'],k:0,e:'仿真的价值在于把流程走熟，让实盘时不会因为操作失误亏钱。'},
+ {q:'工业硅期货 8,600 元/吨，交易所最低保证金 10%，期货价格跳动 1 个最小变动价位，一手盈亏是多少？',o:['25 元','5 元','4,300 元'],k:0,e:'最小变动价位 5 元/吨 × 5 吨 = 25 元。4,300 元是一手期货的最低保证金（8,600 × 5 × 10%）。'},
+ {q:'期权买方的最大亏损是？',o:['权利金加手续费','没有上限','期货保证金'],k:0,e:'买方风险有上限，这也是新手先从买方和价差开始的原因。'}
+];
+const EXN=[
+ {q:'买入 1 手 8,600 看涨期权，权利金 250 元/吨。到期时期货 8,900，这手期权盈亏多少？（不计手续费）',o:['+250 元','+1,500 元','+50 元'],k:0,e:'(8,900 − 8,600 − 250) × 5 = <b>+250 元</b>。别忘了先扣掉权利金，再乘 5 吨。'},
+ {q:'同一到期日，8,600 看涨报 250 元/吨，8,600 看跌报 240 元/吨。卖出 1 手跨式，开仓收多少？',o:['2,450 元','490 元','1,250 元'],k:0,e:'(250 + 240) × 5 = <b>2,450 元</b>。'},
+ {q:'价格没动，隐含波动率从 30% 升到 40%。你持有的买入跨式会怎样？',o:['赚钱：两张期权都变贵了','亏钱','不受影响'],k:0,e:'买方持有的是波动率多头，IV 上升，两张期权都涨价。'},
+ {q:'牛市看跌价差：卖 8,600 看跌 @240、买 8,200 看跌 @80。每手最大盈利是多少？',o:['800 元','2,000 元','1,200 元'],k:0,e:'净收入 (240 − 80) × 5 = <b>800 元</b>，价格在 8,600 以上到期时全部留下。'},
+ {q:'上一题的牛市看跌价差，每手最大亏损是多少？',o:['1,200 元','800 元','2,000 元'],k:0,e:'(8,600 − 8,200 − 160) × 5 = <b>1,200 元</b>，价格跌到 8,200 以下时出现。'},
+ {q:'下面哪个策略开仓是"先收钱"？',o:['熊市看涨价差','牛市看涨价差','买入宽跨式'],k:0,e:'熊市看涨价差卖出更贵的低行权价看涨，所以先收钱。口诀：买贵付钱，卖贵收钱。'},
+ {q:'熊市看跌价差：买 8,600 看跌、卖 8,200 看跌。到期期货跌到 7,800，结果是？',o:['拿到最大盈利，跌得再多也不会更多','比跌到 8,200 时赚得更多','反而亏钱'],k:0,e:'8,200 以下，卖出的那张开始亏，正好抵消买入那张的盈利，所以收益封顶。'},
+ {q:'平值看涨期权的 Delta 大约是 0.5。期货涨 100 元/吨，一手期权大约赚多少？',o:['约 250 元','约 500 元','约 50 元'],k:0,e:'0.5 × 100 × 5 吨 = <b>约 250 元</b>。Delta 就是"期货动 1 元，期权动多少"。'},
+ {q:'同一张期权，离到期 30 天和最后 5 天相比，哪段时间价值掉得更快？',o:['最后 5 天','前面那段','一样快'],k:0,e:'时间价值的衰减越临近到期越快，像冰棍最后化得最快。'},
+ {q:'下价差单的时候，应该先成交哪条腿？',o:['先成交买入腿，再成交卖出腿','先成交卖出腿，先把钱收进来','无所谓'],k:0,e:'先卖后买，万一买入腿没成交，你就成了裸卖。有组合单功能就直接用组合单。'},
+ {q:'工业硅期货封涨停时，期权交易会怎样？',o:['期权流动性变差、买卖价差变大，止损可能远差于计划价','完全不受影响','期权会自动平仓'],k:0,e:'封板时标的没法对冲，做市报价变宽。所以仓位要小，止损要留余量。'},
+ {q:'到期日结算价 8,620，你的 8,600 看涨只实值 20 元/吨，而你不想要期货持仓。应该？',o:['到期前平仓，或者在到期日申请放弃行权','什么都不做','等交易所退钱'],k:0,e:'不处理会被自动行权，变成期货多头，还要交期货保证金和行权手续费。'},
+ {q:'你买的看涨期权还有 5 天到期，但你仍然看涨一个月。怎么做？',o:['平掉近月，买入下一个月份的期权（移仓）','申请行权，拿期货','继续拿到到期'],k:0,e:'移仓能保住方向观点，又避开到期前最快的时间损耗。'},
+ {q:'卖出期权后行情不利，为什么保证金会越来越多？',o:['权利金上涨、虚值额变小，公式算出来的保证金变大','交易所在罚款','保证金不会变'],k:0,e:'卖方保证金 = max(权利金 + 期货保证金 − ½ 虚值额, 权利金 + ½ 期货保证金)，行情不利时两项都往上走。'},
+ {q:'账户风险度到了 85%，你应该？',o:['主动减仓或追加资金，别等到 100% 被强平','继续加仓','不用管，还没到 100%'],k:0,e:'被强平的价格往往很差，主动减仓的主动权在你手里。'},
+ {q:'贸易商买看跌期权给库存保值，结果价格大涨。整体结果是？',o:['期权亏掉权利金，但库存升值，下跌风险被锁住','期权和库存都亏','需要追加大量保证金'],k:0,e:'买看跌期权就是买保险，没出险也只损失保费。'},
+ {q:'你挂中间价买入没成交，价格开始往你判断的方向走。合理的做法是？',o:['按计划最多追一次价，否则放弃这笔交易','不计成本追到成交为止','把价格挂得更低等回调'],k:0,e:'事先定好能接受的最差价格。不计成本追单，等于把优势送给对手。'}
+];
+function calcMC(){return calcGen().map(c=>{const o=shuf([c.ans,...c.alt.filter(v=>v!==c.ans)].slice(0,3));return{q:`${c.g}。${c.q}`,o:o.map(n0),k:o.indexOf(c.ans),e:c.w.replace(/\n/g,'<br>'),tag:'计算'}})}
+let EX=null,exTick=null;
+function buildExam(){const pick=(a,n,tag)=>shuf(a).slice(0,n).map(c=>({...c,tag}));
+ const set=shuf([...pick(CARDS,2,'概念'),...pick(RD,1,'读图'),...pick(RULES,3,'规则'),...pick(calcMC(),3,'计算'),...pick(EXQ,4,'策略'),...pick(RISKQ,2,'风控'),...pick(EXN,5,'综合')]).map(c=>{const idx=shuf(c.o.map((_,i)=>i));return{...c,o:idx.map(i=>c.o[i]),k:idx.indexOf(c.k)}});
+ EX={set,ans:Array(20).fill(-1),i:0,done:false}}
+function exam(){
+ const box=document.getElementById('examBox');clearInterval(exTick);
+ if(graduated()&&!(EX&&EX.done))return cert();
+ if(!preDone()){box.innerHTML=`<div class="card"><h3>毕业考试还没解锁</h3><p>先通过前 9 关：</p><ul>${LEVELS.slice(0,9).map((L,i)=>`<li>${passed(L)?'<b class="dn">已通过</b>':'<b class="up">未通过</b>'} · 第${i+1}关 ${L.n}${passed(L)?'':` <a href="#${L.h}" style="color:var(--brand)">去完成</a>`}</li>`).join('')}</ul></div>`;return}
+ if(EX&&EX.done)return examResult();
+ const wait=(P.examLock||0)-Date.now();
+ if(!EX&&wait>0){const show=()=>{const w=(P.examLock||0)-Date.now();if(w<=0){clearInterval(exTick);exam();return}box.innerHTML=`<div class="card"><h3>冷静一下，再来</h3><p>上次没有通过。<b>${Math.floor(w/60000)} 分 ${Math.floor(w%60000/1000)} 秒</b>后才能重考。</p><p>趁这段时间回到错得多的关卡复习一下，或者去<a href="#book" style="color:var(--brand)">图鉴</a>看看。</p></div>`};show();exTick=setInterval(show,1000);return}
+ if(!EX){box.innerHTML=`<div class="card"><h3>闭卷考试须知</h3><ul><li>20 题，从概念、读图、规则、计算、策略、风控和综合题里随机抽取，其中很多题前面关卡没出现过。</li><li><b>答题过程中不显示对错</b>，可以来回修改，交卷后统一公布答案和解析。</li><li>答对 16 题及格。不及格要等 <b>10 分钟</b>才能重考，而且会换一套题。</li></ul><div class="row"><button class="btn" id="exStart">开始考试</button></div></div>`;document.getElementById('exStart').onclick=()=>{buildExam();exam()};return}
+ const c=EX.set[EX.i],n=EX.ans.filter(a=>a>=0).length;
+ box.innerHTML=`<div class="card" style="max-width:860px"><div class="pal">${EX.set.map((_,i)=>`<button class="pn ${i===EX.i?'cur':''} ${EX.ans[i]>=0?'ans':''}" data-i="${i}">${i+1}</button>`).join('')}</div>
+  <span class="tier t2">第 ${EX.i+1} / 20 题 · ${c.tag}</span><div class="q">${c.q}</div><div class="opts">${c.o.map((o,i)=>`<button class="opt ${EX.ans[EX.i]===i?'chosen':''}" data-o="${i}">${o}</button>`).join('')}</div>
+  <div class="row"><button class="btn ghost" id="exPrev" ${EX.i?'':'disabled'}>上一题</button><button class="btn ghost" id="exNext" ${EX.i<19?'':'disabled'}>下一题</button><button class="btn" id="exSub">交卷（已答 ${n} / 20）</button></div></div>`;
+ box.querySelectorAll('.pn').forEach(b=>b.onclick=()=>{EX.i=+b.dataset.i;exam()});
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{EX.ans[EX.i]=+b.dataset.o;if(EX.i<19)EX.i++;exam()});
+ document.getElementById('exPrev').onclick=()=>{EX.i--;exam()};document.getElementById('exNext').onclick=()=>{EX.i++;exam()};
+ document.getElementById('exSub').onclick=()=>{const left=20-EX.ans.filter(a=>a>=0).length;if(left&&!document.getElementById('exSub').dataset.sure){const b=document.getElementById('exSub');b.dataset.sure=1;b.textContent=`还有 ${left} 题没答，再点一次确认交卷`;return}
+  EX.done=true;const sc=EX.set.filter((c,i)=>EX.ans[i]===c.k).length;EX.score=sc;P.exam=Math.max(P.exam,sc);if(sc<16)P.examLock=Date.now()+600000;save();exam()};
+}
+function examResult(){const box=document.getElementById('examBox'),sc=EX.score,ok=sc>=16,tags={};
+ EX.set.forEach((c,i)=>{const t=tags[c.tag]=tags[c.tag]||[0,0];t[1]++;if(EX.ans[i]===c.k)t[0]++});
+ box.innerHTML=`<div class="card" style="max-width:860px"><div class="done" style="padding:10px"><div class="big disp">${sc} / 20</div><h3>${ok?'考试通过！':'没有通过'}</h3><p class="lead" style="margin-inline:auto">${ok?'下面是答案解析，看完领毕业证。':'16 题及格。10 分钟后可以重考，会换一套题。先看看错在哪里。'}</p></div>
+  <div class="kv">${Object.entries(tags).map(([k,[a,b]])=>`<div>${k}<b class="${a<b?'up':''}">${a} / ${b}</b></div>`).join('')}</div>
+  <div style="margin-top:14px">${EX.set.map((c,i)=>{const ok=EX.ans[i]===c.k;return `<div class="rv ${ok?'':'bad'}"><b>${i+1}. ${ok?'✓':'✗'}</b> ${c.q}<br><span class="note">你的答案：${EX.ans[i]>=0?c.o[EX.ans[i]]:'未作答'}${ok?'':'　正确答案：<b>'+c.o[c.k]+'</b>'}</span><div class="note" style="margin-top:4px">${c.e}</div></div>`}).join('')}</div>
+  <div class="row" style="justify-content:center">${ok?'<button class="btn" id="exCert">领取毕业证</button>':'<button class="btn ghost" id="exBack">知道了</button>'}</div></div>`;
+ const b=document.getElementById('exCert')||document.getElementById('exBack');b.onclick=()=>{EX=null;exam();scrollTo({top:0})}}
+function cert(){
+ const box=document.getElementById('examBox');
+ box.innerHTML=`<div class="cert"><p class="disp" style="font-size:20px;color:var(--mute);margin:0">期权大冒险 · 毕业证</p><h3 class="disp" style="margin:10px 0">${P.name?esc(P.name):'期权交易员'}</h3>
+  <p>已通过全部 10 关，毕业考试 <b>${P.exam} / 20</b>。<br>掌握了方向与波动率选策略、盈亏图、工业硅期权规则、开仓计算和交易纪律。</p>
+  <div class="row" style="justify-content:center"><label style="display:flex;gap:8px;align-items:center">证书上的名字 <input id="cName" value="${esc(P.name)}" maxlength="16" style="min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></label></div>
+  <div class="todo"><h4>上实盘前的最后一步</h4><ol>
+   <li><b>开通商品期权权限</b>：保证金账户可用资金连续 5 个交易日不低于 10 万元；通过期权知识测试（80 分）；累计 10 个交易日、20 笔以上的仿真交易，或近三年 10 笔以上实盘期货/期权成交。</li>
+   <li><b>在仿真系统把流程跑一遍</b>：限价单下单和改单、价差组合、主动平仓、提前行权、到期日申请放弃。</li>
+   <li><b>问清你的期货公司</b>：期权手续费、卖方保证金比例、价差组合有没有保证金优惠、到期前对实值仓位的处理规则。</li></ol>
+  <h4>实盘头三个月的规矩</h4><ul>
+   <li>只做<b>买方和价差</b>，不裸卖期权，不做比率价差。</li>
+   <li>单笔最大亏损不超过权益的 <b>2%</b>，保证金占用不超过 <b>30%</b>。</li>
+   <li>每笔开仓前写下方向、波动率判断、止损、止盈和到期前处理计划。</li>
+   <li>到期前 5 个交易日处理完所有实值仓位，不让它变成意外的期货持仓。</li>
+   <li>每周复盘交易日志；连续亏损 3 笔就暂停，减小仓位。</li></ul>
+  <p class="note">这个游戏用的是简化模型和虚构行情，通关代表你掌握了上实盘需要的基础知识和纪律，不代表能稳定盈利，也不构成投资建议。规则以交易所和期货公司的最新规定为准。</p></div></div>`;
+ document.getElementById('cName').oninput=e=>{P.name=e.target.value.slice(0,16);save();box.querySelector('h3').textContent=P.name||'期权交易员'};
+}
+const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.querySelectorAll('#bTabs .spb').forEach(b=>b.onclick=()=>{BM=b.dataset.m;buildView()});
+/* ---------- 表格手机标签 ---------- */
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- 路由 ---------- */
+const VIEWS=['home','learn','read','build','book','quiz','scene','challenge','rules','calc','sim','exam','lab'];
+const INIT={learn:['learnBox',learn],read:['readBox',read],build:['buildBox',buildView],quiz:['quizBox',quiz],scene:['sceneBox',sceneLv],challenge:['chBox',round],rules:['rulesBox',rules],calc:['calcBox',calc],sim:['simBox',simRound]};
+function route(){const h=(location.hash||'#home').slice(1),v=VIEWS.includes(h)?h:'home';
+ VIEWS.forEach(x=>document.getElementById('v-'+x).classList.toggle('on',x===v));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ if(INIT[v]&&!document.getElementById(INIT[v][0]).innerHTML)INIT[v][1]();
+ if(v==='book'){document.getElementById('bkTable').innerHTML=tableHTML();drawMap(document.getElementById('bookMap'),x=>{BOOKID=x.id;book(x.id)},BOOKID);book(BOOKID)}
+ if(v==='lab')lab();if(v==='exam')exam();hud()}
+addEventListener('hashchange',route);route();hud();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
